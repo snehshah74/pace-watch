@@ -1,4 +1,4 @@
-name = "grade-check"
+name = "traceair-pace-watch"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 [assets]
