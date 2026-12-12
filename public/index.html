@@ -243,7 +243,7 @@ $('live').onclick=async()=>{const m=$('amsg');m.className='msg';try{const r=awai
 function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('gc_api',u)}catch(e){}setApi(u)}
 $('conbtn').onclick=connect;
 (function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('gc_api',q)}else if(!u)u=localStorage.getItem('gc_api')||''}catch(e){}
-  if(u)$('apiurl').value=u;setApi(u);load(GRADE.sampleCSV(),'Sample site (invented)')})();
+  if(u)$('apiurl').value=u;if(!u){fetch(location.origin+'/api/agent').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j.enabled==='boolean')setApi(location.origin)}).catch(function(){})}setApi(u);load(GRADE.sampleCSV(),'Sample site (invented)')})();
 </script>
 </body>
 </html>
