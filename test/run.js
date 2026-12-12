@@ -1,50 +1,37 @@
 'use strict';
-// Engine tests. Each tool supplies test/story.js describing its own planted stories; everything else here is shared.
-const fs = require('fs'), assert = require('assert');
-const { E } = require('../lib/domain'); const S = require('./story');
-const CSV = fs.readFileSync(__dirname + '/../samples/' + S.sample, 'utf8');
+// Grade engine tests: plain arithmetic, so most of these check exact numbers.
+const assert = require('assert'); const G = require('../lib/grade');
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok  ' + name); };
-const R = E.analyze(CSV);
-let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-const M = S.mini; // { head, row(day, customer, workflow, sub, word, reason) , ok, bad, wait }
-const make = rows => M.head + '\n' + rows.join('\n');
-const day = d => new Date(Date.UTC(2026, 10, 10 + d)).toISOString().slice(0, 10);
-function stable(days, perDay, p) { const out = []; for (let d = 0; d < days; d++) for (let i = 0; i < perDay; i++) out.push(M.row(day(d), 'A', 'W', i % 2 ? 'P1' : 'P2', rnd() < p ? M.ok : M.bad, 'x')); return out; }
+const SAMPLE = G.sampleCSV(), g = G.parse(SAMPLE), R = G.analyze(g, { tol: 0.1, ready: 0.9 });
+const grid = (nx, ny, step, design, scan, lot) => { const rows = ['x,y,design,scan' + (lot ? ',lot' : '')]; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) rows.push([i * step, j * step, design(i, j), scan(i, j)].concat(lot ? [lot(i, j)] : []).join(',')); return rows.join('\n'); };
+const st = id => R.lots.find(l => l.id === id);
 
-t('reads the sample: ' + S.rows + ' rows, as-of ' + S.asOf + ', untidy rows skipped', () => { assert.equal(R.rows, S.rows); assert.equal(R.skipped, S.skipped); assert.equal(R.asOf, S.asOf); });
-t('finds the planted drops, biggest first, and names the reason that grew', () => {
-  assert.equal(R.issues.length, S.issues.length, 'issues: ' + R.issues.map(E.issueTitle).join(' | '));
-  S.issues.forEach((w, i) => { const x = R.issues[i]; assert.equal(x.customer, w.customer); assert.equal(x.workflow, w.workflow); assert.equal(x.payer, w.payer); assert.match(x.reason.reason, w.reason); assert.match(x.suggestion, w.suggestion); assert(x.rateBase - x.rateRecent >= 0.1); });
-  for (let i = 1; i < R.issues.length; i++) assert(R.issues[i - 1].callsLost >= R.issues[i].callsLost || R.hasAmount);
+t('reads the sample: 96 x 64 cells at 10 ft with a lot column', () => { assert.equal(g.nx, 96); assert.equal(g.ny, 64); assert.equal(g.step, 10); assert.equal(g.rows, 6144); assert.equal(g.hasLot, true); assert.equal(R.lots.length, 24); });
+t('finds the planted problems and calls the rest ready', () => {
+  assert.equal(R.totals.readyLots, 18);
+  assert.equal(st('A2').status, 'Cut'); assert.equal(st('B4').status, 'Fill'); assert.equal(st('D5').status, 'Fill');
+  assert.equal(st('C3').status, 'Fine grade'); assert.equal(st('C1').status, 'Fine grade'); assert.equal(st('A6').status, 'Not scanned');
+  R.lots.filter(l => !['A2', 'B4', 'D5', 'C3', 'C1', 'A6'].includes(l.id)).forEach(l => assert.equal(l.status, 'Ready', l.id));
 });
-t('finds the improvement and ignores the decoy', () => {
-  assert.equal(R.wins.length, 1); assert.equal(R.wins[0].customer, S.win.customer); assert.equal(R.wins[0].payer, S.win.payer);
-  assert(!R.issues.concat(R.wins).some(i => i.customer === S.decoy.customer && i.workflow === S.decoy.workflow && i.payer === S.decoy.payer));
+t('a lot that is high all over is fine grade, not a high spot', () => { assert.match(st('C3').action, /sits about 0\.\d\d ft high/); assert(!/high spot/.test(st('C3').action)); });
+t('the stockpile reads as cut, in the middle of the lot, and the trench as fill', () => { assert.match(st('A2').action, /Cut the high spot in the middle/); assert(st('A2').cutCY > 150 && st('A2').cutCY < 300); assert(st('A2').fillCY < 5); assert(st('D5').fillCY > 150 && st('D5').cutCY < 5); assert.equal(st('A2').high.where, 'middle'); });
+t('volume maths is exact: +0.5 ft over 100 cells of 10 ft is 185.19 CY of cut', () => { const x = G.analyze(G.parse(grid(10, 10, 10, () => 100, () => 100.5)), { tol: 0.1 }); assert(Math.abs(x.totals.cutCY - 0.5 * 100 * 100 / 27) < 0.01); assert.equal(x.totals.fillCY, 0); assert.equal(x.totals.netCY, x.totals.cutCY); });
+t('net is cut minus fill, and totals equal the sum over lots plus the roads', () => { assert(Math.abs(R.totals.netCY - (R.totals.cutCY - R.totals.fillCY)) < 1e-6); const inLots = R.lots.reduce((a, l) => a + l.cutCY, 0); assert(inLots <= R.totals.cutCY + 1e-6); });
+t('a difference exactly at the tolerance counts as within it', () => { const x = G.analyze(G.parse(grid(4, 4, 10, () => 100, () => 100.125)), { tol: 0.125 }); assert.equal(x.totals.withinPct, 1); assert.equal(x.totals.cutCY, 0); });
+t('a bigger tolerance never makes fewer lots ready', () => { let last = -1; [0.03, 0.05, 0.1, 0.15, 0.25, 0.4].forEach(tl => { const k = G.analyze(g, { tol: tl }).totals.readyLots; assert(k >= last, tl + ': ' + k + ' < ' + last); last = k; }); });
+t('the ready threshold moves lots in and out of ready', () => { assert(G.analyze(g, { tol: 0.1, ready: 0.5 }).totals.readyLots > R.totals.readyLots); assert(G.analyze(g, { tol: 0.1, ready: 1 }).totals.readyLots <= R.totals.readyLots); });
+t('cells with no scan add no volume and lower coverage', () => { const x = G.analyze(G.parse(grid(10, 10, 10, () => 100, (i) => i < 5 ? '' : 100.5)), { tol: 0.1 }); assert.equal(x.totals.scanned, 50); assert(Math.abs(x.totals.coverage - 0.5) < 1e-9); assert(Math.abs(x.totals.cutCY - 0.5 * 50 * 100 / 27) < 0.01); });
+t('without a lot column the site is cut into equal blocks', () => { const x = G.analyze(G.parse(grid(30, 24, 10, () => 100, () => 100)), { tol: 0.1, block: 12 }); assert.equal(x.hasLot, false); assert.deepEqual(x.lots.map(l => l.id), ['A1', 'A2', 'A3', 'B1', 'B2', 'B3']); assert.equal(x.lots.every(l => l.status === 'Ready'), true); });
+t('other delimiters, CRLF line ends and a byte-order mark read the same', () => { const sw = d => SAMPLE.split('\n').map(l => l.split(',').join(d)).join('\r\n'); const base = G.analyze(g).totals; ['\t', ';', '|'].forEach(d => { const y = G.analyze(G.parse(sw(d))).totals; assert.equal(y.readyLots, base.readyLots); }); assert.equal(G.parse('﻿' + SAMPLE).nx, 96); });
+t('column names are matched loosely', () => { const x = G.parse('Easting,Northing,Finished Grade,Existing Ground\n0,0,100,100.2\n10,0,100,100.1\n0,10,100,99.9\n10,10,100,100'); assert.equal(x.nx, 2); assert.equal(x.ny, 2); assert(Math.abs(x.scan[0] - 100.2) < 1e-4); });
+t('rows that cannot be read are skipped and counted', () => { const x = G.parse(grid(3, 3, 10, () => 100, () => 100) + '\nabc,1,2,3\n5,,7,8'); assert.equal(x.skipped, 2); assert.equal(x.rows, 9); });
+t('plain errors for empty, Excel, PDF, binary, missing columns, no grid, uneven cells, too many cells', () => {
+  assert.match(G.parse('').error, /empty/); assert.match(G.parse('PK\u0003\u0004abc').error, /Excel/); assert.match(G.parse('%PDF-1.4 x').error, /PDF/); assert.match(G.parse('a\u0000b\nc').error, /binary/);
+  const m = G.parse('thing,color\n1,red'); assert.match(m.error, /^Missing /); assert.match(m.error, /thing, color/);
+  assert.match(G.parse('x,y,design,scan\n0,0,1,1').error, /grid/);
+  assert.match(G.parse('x,y,design,scan\n0,0,1,1\n10,0,1,1\n0,5,1,1').error, /square|spacing/);
+  assert.match(G.parse(grid(201, 201, 1, () => 1, () => 1)).error, /40,000/);
 });
-t('a sub-segment problem is not listed twice as a stage-level problem', () => R.issues.forEach(i => { if (i.level === 'workflow') assert(!R.issues.some(j => j.level === 'payer' && j.customer === i.customer && j.workflow === i.workflow)); }));
-t('the extra check finds what it should', () => { assert.equal(R.extras.length, S.extras.length, R.extras.map(e => e.head).join(' | ')); S.extras.forEach((re, i) => assert.match(R.extras[i].head, re)); });
-t('outcome words are read the way the labels say', () => {
-  const rows = Object.keys(S.words).map(w => M.row('2026-12-01', 'A', 'W', 'P', w, '')); const x = E.analyze(make(rows)); const m = {}; x.outcomeLabels.forEach(o => (m[o.raw] = o.as)); assert.deepEqual(m, S.words);
-});
-t('the rate leaves undecided rows out of the denominator', () => { const x = E.analyze(make([M.row('2026-12-01', 'A', 'W', 'P', M.ok, ''), M.row('2026-12-01', 'A', 'W', 'P', M.bad, ''), M.row('2026-12-01', 'A', 'W', 'P', M.wait, ''), M.row('2026-12-01', 'A', 'W', 'P', M.wait, '')])); assert.equal(x.rate, 0.5); assert.equal(x.totals.all.calls, 4); });
-t('date formats: ISO, ISO with time, US with time', () => { const x = E.analyze(make([M.row('2026-12-01', 'A', 'W', 'P', M.ok, ''), M.row('2026-12-02 14:30', 'A', 'W', 'P', M.ok, ''), M.row('12/03/2026 9:05', 'A', 'W', 'P', M.ok, '')])); assert.equal(x.rows, 3); assert.equal(x.asOf, '2026-12-03'); });
-t('plain errors for empty, Excel, PDF, binary, missing columns, no dates', () => {
-  assert.match(E.analyze('').error, /empty/); assert.match(E.analyze('PK\u0003\u0004abc').error, /Excel/); assert.match(E.analyze('%PDF-1.4 x').error, /PDF/); assert.match(E.analyze('a\u0000b\nc').error, /binary/);
-  const m = E.analyze('thing,color\n1,red'); assert.match(m.error, /^Missing /); assert.match(m.error, /thing, color/);
-  assert.match(E.analyze(M.head + '\n' + M.row('nope', 'A', 'W', 'P', M.ok, '')).error, /readable date/);
-});
-t('other delimiters work, and quoted fields can hold commas and line breaks', () => {
-  const sw = d => CSV.split('\n').slice(0, 400).map(l => l.split(',').join(d)).join('\n');
-  const base = E.analyze(CSV.split('\n').slice(0, 400).join('\n')).rows;
-  assert.equal(E.analyze(sw('|')).delim, '|'); assert.equal(E.analyze(sw('\t')).delim, '\t'); assert.equal(E.analyze(sw(';')).delim, ';');
-  assert(Math.abs(E.analyze(sw('|')).rows - base) <= 3, 'pipe rows ' + E.analyze(sw('|')).rows + ' vs ' + base);
-  const q = E.analyze(make([M.row('2026-12-01', '"Smith, Jones & Co"', 'W', 'P', M.bad, '"line one\nline two"'), M.row('2026-12-01', 'B', 'W', 'P', M.ok, '')])); assert.equal(q.rows, 2); assert(q.customers.includes('Smith, Jones & Co'));
-});
-t('a short export has no baseline, so nothing is flagged', () => { const x = E.analyze(make(stable(5, 30, 0.8))); assert.equal(x.hasBaseline, false); assert.equal(x.issues.length, 0); });
-t('stable data does not raise false alarms (30 seeded runs)', () => { let alarms = 0; for (let k = 0; k < 30; k++) { seed = 100 + k; const x = E.analyze(make(stable(28, 40, 0.8))); alarms += x.issues.length + x.wins.length; } assert(alarms <= 1, 'alarms: ' + alarms); });
-t('a real drop in otherwise steady data is caught', () => { seed = 3; const rows = stable(21, 40, 0.85).concat(stable(28, 40, 0.5).slice(21 * 40)); const x = E.analyze(make(rows)); assert(x.issues.length >= 1); assert(x.issues[0].rateBase - x.issues[0].rateRecent > 0.25); });
-t('a segment with too few rows is never flagged', () => { const rows = []; for (let d = 0; d < 28; d++) rows.push(M.row(day(d), 'A', 'W', 'P', d < 21 ? M.ok : M.bad, 'x')); assert.equal(E.analyze(make(rows)).issues.length, 0); });
-t('drill: weekly trend, reasons and sub-segments for one segment', () => { const i = R.issues[0]; const d = E.drill(R, { customer: i.customer, workflow: i.workflow }); assert.equal(d.trend.length, 4); assert(d.trend[3].rate < d.trend[0].rate); assert(d.reasons.some(r => S.issues[0].reason.test(r.reason))); assert.equal(d.payers[0].payer, i.payer); assert.equal(E.drill(R, { customer: 'Nobody', workflow: 'x' }), null); });
-t('customer note: real numbers, the right customer only', () => { const N = S.note; const note = E.customerNote(R, N.customer); N.has.forEach(re => assert.match(note, re)); N.hasNot.forEach(re => assert(!re.test(note), 'should not match ' + re)); });
-t('the playbook falls back to a plain, honest step when the reason is unknown', () => assert.match(E.playbook('something odd'), /pattern|write down|transcript/i));
+t('section: one point per column with the right northing, and gaps stay gaps', () => { const s = G.section(g, R, 10); assert.equal(s.pts.length, 96); assert.equal(s.northing, g.y0 + 10 * g.step); const a6 = G.section(g, R, 2 + 16 * 0 + 2); assert(a6.pts.some(p => !isFinite(p.s) && isFinite(p.d))); assert.equal(G.section(g, R, 9999).pts.length, 96); });
+t('the sample is deterministic', () => assert.equal(G.sampleCSV(), SAMPLE));
 console.log(n + ' engine tests passed');

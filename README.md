@@ -1,40 +1,43 @@
-# Pace watch
+# Grade check
 
-A small working tool with an AI agent, built for TraceAir's team. Upload an export of drone-scan lot checks (on plan, behind plan, needs review, not captured). It shows what got worse this week against the three weeks before, the reason that grew, a ticket and a note per customer, and it lets an agent investigate with tools and answer questions.
+Upload the design surface and the latest drone scan as one grid. Grade check shows where the ground is off, lot by lot, how much dirt has to move, and which lots are ready for the next trade. An agent turns that into the crew week and a message for the superintendent.
 
-**Why this exists.** TraceAir flies sites for homebuilders and land developers and compares each scan with the plan, so a team can see where work is behind. This tool is a weekly first pass over that kind of export: which phase in which zone of which project fell behind this week, the reason that grew, and which zone quietly stopped being scanned. It is built from public descriptions of the product, not from TraceAir data.
+Built for land developers and homebuilders who fly sites and still compare plans to scans by hand. The sample site is invented.
 
-**What it needs.** A CSV, TSV or pipe-delimited export with columns like: scan date, project, phase, zone, lot, status, reason. Column names are matched loosely. `samples/sample-scans.csv` is made-up data with planted problems, so you can see what a finding looks like. Nothing in it is real.
+## What you get
 
-## Try it
+- A heat map of scan minus design with lot outlines, and a live cross-section you can move by clicking.
+- Lots ready, cut and fill in cubic yards beyond tolerance, and net export. The tolerance and the ready threshold are sliders; everything recomputes.
+- A status for every lot: Ready, Fine grade, Cut, Fill, Cut and fill, Not scanned.
+- An agent (optional) that reads the lots with tools, orders the crew's work, answers a question, and writes the message. The server writes every lot name and quantity from the data; the model only chooses the order and the reason.
+
+## The file
+
+CSV, TSV, semicolon or pipe delimited. One row per grid cell, in feet, square and evenly spaced:
+
+`x, y, design, scan` and optionally `lot`. Leave `scan` blank where the drone saw nothing. Without a lot column the site is cut into equal blocks. Column names are matched loosely (`easting`, `finished grade`, `existing ground`, and so on). Up to 40,000 cells.
+
+## Run it
 
 ```
-npm test             # engine and agent tests
-node build-pages.js  # builds docs/
-node server.js       # http://localhost:3000
+npm test
+npm start          # builds docs/ and serves http://localhost:3000
 ```
 
-## Everything dynamic, on any host
-The page does its checks in the browser on whatever file or live feed you give it. The agent, live data and digest need a small backend, because a model key must never sit in a web page. Pick one:
+The page works on its own with no backend: everything except the agent runs in the browser, and the rule-based plan runs there too.
 
-1. **One host does everything (simplest).** Render, Cloudflare or Docker serve the page and the API from one address.
-2. **GitHub Pages for the page, a free Worker or Render service for the API.** Deploy the backend, then edit `docs/config.js` (`apiBase: "https://your-backend"`), or open the page once with `?api=https://your-backend`, or paste the address into the Connect box on the agent card. Set `ALLOWED_ORIGIN=https://yourname.github.io` on the backend.
-3. **Live data.** Set `DATA_URL` and `ACCESS_CODE` on the backend. A "Load live data" button then pulls the latest export without an upload. The backend fetches only the address you configured.
+## Put it online
 
-## Deploy
-- **Render:** New web service from this repo (`render.yaml` is included). Set `GROQ_API_KEY` and `ACCESS_CODE` as secrets.
-- **Cloudflare:** `npx wrangler deploy`, then `npx wrangler secret put GROQ_API_KEY` and `ACCESS_CODE`.
-- **Docker:** `docker build -t pace-watch . && docker run -p 3000:3000 -e GROQ_API_KEY=... -e ACCESS_CODE=... pace-watch`
-- **Vercel:** works too (`api/` functions).
+1. **Page**: GitHub Pages, branch `main`, folder `/docs`.
+2. **Agent backend** (pick one):
+   - Cloudflare: `npx wrangler deploy`, then `npx wrangler secret put GROQ_API_KEY` and `ACCESS_CODE`.
+   - Render: New Blueprint from this repo (`render.yaml`), then set `GROQ_API_KEY` and `ACCESS_CODE` in its environment settings.
+3. Open the page once with `?api=https://your-backend`, or paste the address into "Connect an agent backend". Or set `apiBase` in `docs/config.js`.
 
-Model: Groq by default (`openai/gpt-oss-120b`). Any OpenAI-compatible endpoint works through `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`, and so does Anthropic. See `.env.example`.
+Keys live only in the host's secret settings. Visitors never bring keys. `ACCESS_CODE` gates the agent and the live feed, and each address is limited to `RUNS_PER_HOUR` runs.
 
-## How the agent is kept honest
-- It only has read-only tools over the export. It cannot change anything.
-- The server drops any customer, stage or site it did not find in the data, and recomputes every number itself.
-- Tickets and customer notes are written from the data, not by the model.
-- Without a key it falls back to a rule-based plan. The access code and a per-address limit protect a public deployment.
-- Nothing is ever sent for you. The digest posts only to an internal Slack channel you configure.
+To load a live scan, set `DATA_URL` to a CSV your pipeline writes (and `DATA_AUTH` if it needs a header), then use "Load latest scan".
 
 ## What is not proven
-The tests use scripted stand-ins for model APIs. They prove the plumbing and the checks, not how a real model behaves on your data. Run it once with a real key and review what it says before relying on it. The sample data is invented; whether a real export would show these patterns is for you to find out.
+
+Volumes are scan minus design times cell area, summed beyond tolerance. They ignore swell, shrink and haul. This is a screening tool, not a survey. It has not been run on a real customer scan.

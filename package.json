@@ -1,15 +1,12 @@
 {
-  "name": "pace-watch",
+  "name": "traceair-grade-check",
   "version": "1.0.0",
   "private": true,
+  "description": "Design surface against the latest drone scan, lot by lot: where the ground is off, how much to move, and an agent that plans the crew week.",
   "scripts": {
-    "test": "node test/run.js && node test/agent-test.js",
-    "samples": "node samples/generate.js",
-    "build": "node build-pages.js",
-    "start": "node server.js",
-    "digest": "node scripts/digest.js"
+    "build": "node samples/generate.js && node build-pages.js",
+    "test": "node test/run.js && node test/agent.js",
+    "start": "node build-pages.js && node server.js"
   },
-  "engines": {
-    "node": ">=18"
-  }
+  "engines": { "node": ">=18" }
 }

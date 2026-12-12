@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade check</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{--paper:#EEEADC;--panel:#F7F4EA;--ink:#17252B;--mut:#58676B;--faint:#8B9693;--rule:rgba(23,37,43,.18);--soft:rgba(23,37,43,.09);--cut:#C0391E;--fill:#255AA8;--ok:#4C7A52;--amber:#B27D14;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--sans:"Barlow",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px 64px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 0 18px;border-bottom:2px solid var(--ink)}
+.brand h1{font:600 46px/0.95 var(--cond);margin:0;letter-spacing:.005em}
+.brand p{margin:6px 0 0;color:var(--mut);font-size:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:3px;padding:9px 16px;font-weight:500;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.pri{background:var(--ink);color:var(--paper)}.btn.pri:hover{background:#2b3d45}
+.btn[disabled]{opacity:.5;cursor:default}
+.sheet{display:flex;flex-wrap:wrap;gap:4px 22px;padding:10px 0;font:400 13px/1.4 var(--mono);color:var(--mut);border-bottom:1px solid var(--rule)}
+.sheet b{font-weight:500;color:var(--ink)}
+.err{display:none;margin:14px 0 0;background:#F6DDD5;color:#6B2210;border-radius:3px;padding:10px 14px;font-size:15px;max-width:44em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.kpi{padding:22px 24px 20px 0;border-right:1px solid var(--rule);margin-right:24px}.kpi:last-child{border-right:0;margin-right:0}
+.kpi .n{font:600 68px/0.95 var(--cond);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.kpi .n small{font:500 28px var(--cond);color:var(--mut);margin-left:4px}
+.kpi .l{color:var(--mut);font-size:15px;margin-top:6px}
+.kpi.cut .n{color:var(--cut)}.kpi.fill .n{color:var(--fill)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 40px;padding-top:28px}
+h2{font:600 26px/1.1 var(--cond);margin:0 0 4px}
+.sub{color:var(--mut);font-size:15px;margin:0 0 14px;max-width:46em}
+.mapcard{position:relative}
+.maphead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.legend{display:flex;align-items:center;gap:10px;font:400 12px var(--mono);color:var(--mut)}
+.ramp{width:220px;height:10px;border:1px solid var(--rule);background:linear-gradient(90deg,#1E4E8C,#BFD3EA 38%,#DDE6D3 50%,#F2C9A8 62%,#B5301A)}
+.mapbox{position:relative;border:1.5px solid var(--ink);background:var(--panel);line-height:0}
+canvas{width:100%;display:block;cursor:crosshair;image-rendering:auto}
+.axis{position:absolute;font:400 11px var(--mono);color:var(--mut);line-height:1;pointer-events:none}
+.hover{font:400 13px var(--mono);color:var(--ink);min-height:20px;margin:8px 0 0}
+.drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(23,37,43,.72);color:var(--paper);font:600 28px var(--cond);line-height:1.2}
+.mapbox.over .drop{display:flex}
+.sec{margin-top:34px}
+.sec svg{width:100%;height:auto;display:block;border:1.5px solid var(--ink);background:var(--panel)}
+.sec svg text{font:400 11px var(--mono);fill:var(--mut)}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0;max-width:52em}
+.cap i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px -1px 0}
+aside{border-left:1px solid var(--rule);padding-left:32px;min-width:0}
+.ctl{padding:0 0 22px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;margin:12px 0 4px}
+.ctl label span{font:500 14px var(--mono)}
+input[type=range]{width:100%;accent-color:var(--ink);margin:0}
+.ctl small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.lot h3{font:600 40px/1 var(--cond);margin:0}
+.lot .st{display:inline-block;margin-left:10px;font:500 14px var(--sans);padding:2px 9px;border-radius:99px;vertical-align:6px;border:1.5px solid currentColor}
+.st.Ready{color:var(--ok)}.st.Cut,.st.Cut\ and\ fill{color:var(--cut)}.st.Fill{color:var(--fill)}.st.Fine\ grade,.st.Not\ scanned{color:var(--amber)}
+.lot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0;font-size:15px}
+.lot dt{color:var(--mut)}.lot dd{margin:0;font:500 14px/1.6 var(--mono);text-align:right}
+.lot p{margin:8px 0 0}
+.agent{margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}
+.agent .row{display:flex;gap:8px;margin:10px 0}
+.agent input[type=text],.agent input[type=password]{flex:1;min-width:0;height:42px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:0 2px;border-radius:0}
+.agent .status{font-size:13px;color:var(--mut);margin:0 0 6px}
+.agent .msg{margin-top:12px;padding:10px 12px;border-radius:3px;font-size:14px;display:none}
+.agent .msg.bad{display:block;background:#F6DDD5;color:#6B2210}
+#steps{font:400 12.5px/1.6 var(--mono);color:var(--mut);margin:10px 0 0;padding:0;list-style:none}
+#steps li:before{content:"› ";color:var(--faint)}
+.plan{margin-top:14px;display:none}
+.plan h4{font:600 20px/1.2 var(--cond);margin:0 0 10px}
+.mv{padding:10px 0;border-top:1px solid var(--rule);font-size:15px}
+.mv b{font:600 22px var(--cond);margin-right:8px}
+.mv .f{display:block;font:400 12.5px var(--mono);color:var(--mut);margin-top:2px}
+.mv .w{display:block;color:var(--mut);margin-top:2px}
+.plan pre{white-space:pre-wrap;font:400 13px/1.55 var(--mono);background:var(--panel);border:1px solid var(--rule);padding:12px;margin:12px 0 8px}
+.board{grid-column:1/-1;margin-top:40px;padding-top:26px;border-top:2px solid var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tile{border:1.5px solid var(--rule);background:var(--panel);border-radius:3px;padding:10px 12px;cursor:pointer;text-align:left;line-height:1.25}
+.tile:hover{border-color:var(--ink)}.tile.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tile b{font:600 24px/1 var(--cond);display:block}
+.tile span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.tile i{display:block;height:4px;margin-top:8px;background:var(--soft);position:relative}.tile i u{position:absolute;left:0;top:0;bottom:0;display:block}
+.tile.Ready i u{background:var(--ok)}.tile.Cut i u,.tile.Cut\ and\ fill i u{background:var(--cut)}.tile.Fill i u{background:var(--fill)}.tile.Fine\ grade i u,.tile.Not\ scanned i u{background:var(--amber)}
+.how{margin-top:40px;padding-top:22px;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:0 48px;font-size:15px;color:var(--mut)}
+.how h3{font:600 22px var(--cond);color:var(--ink);margin:0 0 6px}
+.how a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.how code{font:400 13px var(--mono);color:var(--ink)}
+.how p{margin:0 0 10px}
+@media(max-width:1000px){.wrap{padding:0 18px 48px}main{grid-template-columns:1fr}aside{border-left:0;padding-left:0;margin-top:30px;border-top:2px solid var(--ink);padding-top:24px}.kpis{grid-template-columns:1fr 1fr}.kpi{border-right:0;margin-right:0;padding:16px 0;border-bottom:1px solid var(--soft)}.kpi .n{font-size:52px}.tiles{grid-template-columns:repeat(3,1fr)}.how{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.brand h1{font-size:40px}.ramp{width:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><h1>Grade check</h1><p>Design surface against the latest scan, lot by lot</p></div>
+  <div class="acts"><button class="btn" id="sampleBtn">Sample site</button><label class="btn pri" for="file">Upload a scan</label><input id="file" type="file" accept=".csv,.tsv,.txt" hidden></div>
+</header>
+<div class="sheet" id="sheet"></div>
+<div class="err" id="err"></div>
+<div class="kpis" id="kpis"></div>
+<main>
+  <section>
+    <div class="mapcard">
+      <div class="maphead"><div><h2>Where the ground is off</h2><p class="sub" style="margin:0">Scan minus design. Click a lot to read it, and click anywhere to move the section line.</p></div>
+        <div class="legend"><span>fill</span><span class="ramp"></span><span>cut</span></div></div>
+      <div class="mapbox" id="mapbox"><canvas id="map" aria-label="Map of the difference between design and scan"></canvas><div class="drop">Drop a scan to load it</div></div>
+      <div class="hover" id="hover">Move over the map to read a point.</div>
+    </div>
+    <div class="sec">
+      <h2>Section</h2>
+      <p class="sub" id="secsub"></p>
+      <div id="section"></div>
+      <p class="cap"><i style="background:#C0391E"></i>Scan above design: cut. <i style="background:#255AA8"></i>Scan below design: fill. The pale band is the tolerance.</p>
+    </div>
+  </section>
+  <aside>
+    <div class="ctl">
+      <label for="tol">Tolerance <span id="tolv"></span></label><input id="tol" type="range" min="0.03" max="0.3" step="0.01" value="0.10">
+      <label for="rdy">A lot is ready at <span id="rdyv"></span></label><input id="rdy" type="range" min="0.6" max="1" step="0.01" value="0.9">
+      <small>Everything on the page recomputes as you move these.</small>
+    </div>
+    <div class="lot" id="lot"></div>
+    <div class="agent" id="agent">
+      <h2>Plan the crew week</h2>
+      <p class="status" id="amode"></p>
+      <div class="row"><input type="text" id="q" placeholder="Optional question, for example: can A2's cut fill D5?" aria-label="Question"></div>
+      <div class="row"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="plan">Plan the week</button><button class="btn" id="live" style="display:none">Load latest scan</button></div>
+      <div class="msg" id="amsg"></div>
+      <ul id="steps"></ul>
+      <div class="plan" id="planout"></div>
+      <details style="margin-top:14px;font-size:13px;color:var(--mut)"><summary style="cursor:pointer">Connect an agent backend</summary><div class="row"><input type="text" id="apiurl" placeholder="https://your-backend.example" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details>
+    </div>
+  </aside>
+  <section class="board"><h2>Every lot</h2><p class="sub">Click a lot to see it on the map.</p><div class="tiles" id="tiles"></div></section>
+  <section class="how" style="grid-column:1/-1">
+    <div><h3>What the file needs</h3><p>One row per grid cell, in feet: <code>x, y, design, scan</code> and, if you have lots, <code>lot</code>. Cells must be square and evenly spaced. Leave <code>scan</code> blank where the drone saw nothing. Without a lot column the site is cut into equal blocks.</p><p><a href="#" id="dl">Download the sample file</a> to see the format.</p></div>
+    <div><h3>What this is and is not</h3><p>The numbers are plain arithmetic on your grid: scan minus design, summed beyond the tolerance. They are not a survey. The sample site is invented. Volumes ignore swell, shrink and haul distance.</p></div>
+  </section>
+</main>
+</div>
+<script src="config.js"></script>
+<script>
+/*GRADE*/
+const $=id=>document.getElementById(id);
+let g=null,R=null,sel=null,row=0,csvText='',srcLabel='',tol=.10,ready=.9,api='';
+const fmt=n=>Math.round(n).toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SIGN=d=>d>0?'+':d<0?'−':'';
+function load(csv,label){const p=GRADE.parse(csv);if(p.error){const e=$('err');e.textContent=p.error;e.style.display='block';return}$('err').style.display='none';g=p;csvText=csv;srcLabel=label;sel=null;row=Math.floor(g.ny/2);$('planout').style.display='none';$('steps').innerHTML='';$('amsg').className='msg';recompute()}
+function recompute(){R=GRADE.analyze(g,{tol,ready});if(!sel||!R.lots.find(l=>l.id===sel)){sel=(R.lots.filter(l=>l.status!=='Ready').sort((a,b)=>b.moveCY-a.moveCY)[0]||R.lots[0]||{}).id||null;const l=R.lots.find(x=>x.id===sel);if(l&&l.box.i1>=0){row=Math.round((l.high&&l.status==='Cut'?l.high.nft-R.y0:l.low&&l.status==='Fill'?l.low.nft-R.y0:(l.box.j0+l.box.j1)/2*R.step)/R.step)}}$('tolv').textContent='±'+tol.toFixed(2)+' ft';$('rdyv').textContent=Math.round(ready*100)+'% of cells';render()}
+function render(){
+  const t=R.totals;
+  $('sheet').innerHTML='<span><b>'+esc(srcLabel)+'</b></span><span>'+g.nx+' × '+g.ny+' cells at '+g.step+' ft</span><span>'+fmt(t.scanned)+' of '+fmt(t.cells)+' cells scanned</span><span>tolerance ±'+tol.toFixed(2)+' ft</span>'+(R.hasLot?'':'<span>no lot column: equal blocks</span>');
+  const net=t.netCY;
+  $('kpis').innerHTML='<div class="kpi"><div class="n">'+t.readyLots+'<small>of '+t.lots+'</small></div><div class="l">lots ready</div></div><div class="kpi cut"><div class="n">'+fmt(t.cutCY)+'<small>CY</small></div><div class="l">to cut beyond tolerance</div></div><div class="kpi fill"><div class="n">'+fmt(t.fillCY)+'<small>CY</small></div><div class="l">to fill beyond tolerance</div></div><div class="kpi"><div class="n">'+fmt(Math.abs(net))+'<small>CY</small></div><div class="l">net to '+(net>=0?'export':'import')+' if the site balances</div></div>';
+  drawMap();drawSection();lotPanel();tiles();
+}
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const C={ok:[221,230,211],cutA:[242,201,168],cutB:[181,48,26],fillA:[191,211,234],fillB:[30,78,140],none:[218,213,197]};
+function colorOf(df){if(!isFinite(df))return C.none;const a=Math.abs(df);if(a<=tol)return C.ok;const t=Math.min((a-tol)/(1-tol),1);return df>0?lerp(C.cutA,C.cutB,Math.pow(t,.7)):lerp(C.fillA,C.fillB,Math.pow(t,.7))}
+let mapW=0,mapH=0;
+function drawMap(){
+  const cv=$('map'),box=$('mapbox'),W=box.clientWidth,H=Math.round(W*R.ny/R.nx),dpr=window.devicePixelRatio||1;mapW=W;mapH=H;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const off=document.createElement('canvas');off.width=R.nx;off.height=R.ny;const octx=off.getContext('2d'),im=octx.createImageData(R.nx,R.ny);
+  for(let j=0;j<R.ny;j++)for(let i=0;i<R.nx;i++){const c=colorOf(R.diff[j*R.nx+i]),k=((R.ny-1-j)*R.nx+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}
+  octx.putImageData(im,0,0);const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,W,H);
+  const cw=W/R.nx,ch=H/R.ny;
+  R.lots.forEach(l=>{const b=l.box;if(b.i1<0)return;const x=b.i0*cw,y=(R.ny-1-b.j1)*ch,w=(b.i1-b.i0+1)*cw,h=(b.j1-b.j0+1)*ch,s=l.id===sel;
+    ctx.lineWidth=s?3:1.2;ctx.strokeStyle=s?'#17252B':l.status==='Ready'?'rgba(76,122,82,.75)':'rgba(23,37,43,.8)';ctx.setLineDash(l.status==='Ready'&&!s?[4,3]:[]);ctx.strokeRect(x+.5,y+.5,w-1,h-1);ctx.setLineDash([]);
+    ctx.font='500 '+Math.max(10,Math.round(W/95))+'px "IBM Plex Mono",monospace';ctx.fillStyle='rgba(23,37,43,.85)';ctx.fillText(l.id,x+5,y+Math.max(13,W/80)+2)});
+  // section line
+  const yy=(R.ny-1-row+.5)*ch;ctx.strokeStyle='#17252B';ctx.lineWidth=1.5;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#17252B';ctx.font='500 11px "IBM Plex Mono",monospace';const lab='A';ctx.fillText('section',6,yy-5);
+}
+function cellAt(ev){const r=$('map').getBoundingClientRect(),i=Math.min(R.nx-1,Math.max(0,Math.floor((ev.clientX-r.left)/r.width*R.nx))),j=Math.min(R.ny-1,Math.max(0,R.ny-1-Math.floor((ev.clientY-r.top)/r.height*R.ny)));return{i,j}}
+$('map').addEventListener('mousemove',e=>{if(!R)return;const{i,j}=cellAt(e),k=j*R.nx+i,d=R.diff[k],id=R.lotIds[k];$('hover').textContent='x '+Math.round(R.x0+i*R.step)+' ft, y '+Math.round(R.y0+j*R.step)+' ft · '+(isFinite(d)?(Math.abs(d)<=tol?'within tolerance ('+SIGN(d)+Math.abs(d).toFixed(2)+' ft)':SIGN(d)+Math.abs(d).toFixed(2)+' ft: '+(d>0?'cut':'fill')):'no scan')+(id?' · lot '+id:'')});
+$('map').addEventListener('click',e=>{const{i,j}=cellAt(e),id=R.lotIds[j*R.nx+i];row=j;if(id)sel=id;render()});
+function drawSection(){
+  const S=GRADE.section(g,R,row),P=S.pts,W=1056,H=230,L=48,Rr=16,T=14,B=44,pw=W-L-Rr,ph=H-T-B;
+  let lo=1e9,hi=-1e9;P.forEach(p=>{[p.d,p.s].forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});if(!(hi>lo)){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const X=i=>L+pw*i/(P.length-1),Y=v=>T+ph*(1-(v-lo)/(hi-lo));let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Section along one row of the site">';
+  // tolerance band
+  let bd='M'+X(0)+' '+Y(P[0].d+tol);P.forEach((p,i)=>bd+='L'+X(i)+' '+Y(p.d+tol));for(let i=P.length-1;i>=0;i--)bd+='L'+X(i)+' '+Y(P[i].d-tol);s+='<path d="'+bd+'Z" fill="rgba(76,122,82,.16)"/>';
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(!isFinite(a.s)||!isFinite(b.s))continue;const m=((a.s-a.d)+(b.s-b.d))/2;if(Math.abs(m)<1e-4)continue;s+='<path d="M'+X(i)+' '+Y(a.d)+'L'+X(i+1)+' '+Y(b.d)+'L'+X(i+1)+' '+Y(b.s)+'L'+X(i)+' '+Y(a.s)+'Z" fill="'+(m>0?'rgba(192,57,30,.55)':'rgba(37,90,168,.5)')+'"/>'}
+  s+='<path d="'+P.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.d)).join('')+'" fill="none" stroke="#17252B" stroke-width="1.4" stroke-dasharray="5 4"/>';
+  let sp='',pen=false;P.forEach((p,i)=>{if(isFinite(p.s)){sp+=(pen?'L':'M')+X(i)+' '+Y(p.s);pen=true}else pen=false});s+='<path d="'+sp+'" fill="none" stroke="#17252B" stroke-width="2"/>';
+  // y ticks
+  for(let k=0;k<4;k++){const v=lo+(hi-lo)*k/3;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(23,37,43,.12)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
+  // x ticks and lot labels
+  for(let k=0;k<=P.length-1;k+=Math.max(1,Math.round((P.length-1)/9))){s+='<text x="'+X(k)+'" y="'+(H-8)+'" text-anchor="middle">'+Math.round(P[k].ft)+'</text>'}
+  let run=null;const jj=row;for(let i=0;i<=P.length;i++){const id=i<P.length?R.lotIds[jj*R.nx+i]:'';if(!run||id!==run.id){if(run&&run.id)s+='<line x1="'+X(run.i0)+'" x2="'+X(i-1)+'" y1="'+(H-B+8)+'" y2="'+(H-B+8)+'" stroke="#17252B" stroke-width="1.5"/><text x="'+((X(run.i0)+X(i-1))/2)+'" y="'+(H-B+22)+'" text-anchor="middle" style="fill:#17252B;font-weight:500">'+esc(run.id)+'</text>';run={id,i0:i}}}
+  s+='</svg>';$('section').innerHTML=s;
+  $('secsub').textContent='Along y = '+Math.round(S.northing)+' ft, west to east. Elevation in feet.';
+}
+function lotPanel(){
+  const l=R.lots.find(x=>x.id===sel);if(!l){$('lot').innerHTML='<p class="sub">No lots in this file.</p>';return}
+  const sp=(c,w)=>c?'<dt>'+w+'</dt><dd>'+SIGN(c.d)+Math.abs(c.d).toFixed(2)+' ft at x '+c.ft+', y '+c.nft+'</dd>':'';
+  $('lot').innerHTML='<h3>Lot '+esc(l.id)+'<span class="st '+l.status+'">'+l.status+'</span></h3><dl><dt>Within tolerance</dt><dd>'+Math.round(l.within*100)+'%</dd><dt>Scan coverage</dt><dd>'+Math.round(l.coverage*100)+'%</dd><dt>To cut</dt><dd>'+fmt(l.cutCY)+' CY</dd><dt>To fill</dt><dd>'+fmt(l.fillCY)+' CY</dd><dt>Average offset</dt><dd>'+SIGN(l.bias)+Math.abs(l.bias).toFixed(2)+' ft</dd>'+sp(l.high,'Highest spot')+sp(l.low,'Lowest spot')+'</dl><p>'+esc(l.action)+'</p>';
+}
+function tiles(){
+  $('tiles').innerHTML=R.lots.map(l=>'<button class="tile '+l.status+(l.id===sel?' sel':'')+'" data-id="'+esc(l.id)+'"><b>'+esc(l.id)+'</b><span>'+l.status+(l.status==='Not scanned'?'':' · '+Math.round(l.within*100)+'%')+'</span><i><u style="width:'+Math.round((l.status==='Not scanned'?l.coverage:l.within)*100)+'%"></u></i></button>').join('');
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sel=b.dataset.id;const l=R.lots.find(x=>x.id===sel);if(l&&l.box.i1>=0)row=Math.round((l.box.j0+l.box.j1)/2);render()});
+}
+$('tol').oninput=e=>{tol=+e.target.value;recompute()};$('rdy').oninput=e=>{ready=+e.target.value;recompute()};
+// files
+function readFile(f){f.text().then(t=>load(t,f.name))}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f)};
+const mb=$('mapbox');['dragenter','dragover'].forEach(n=>mb.addEventListener(n,e=>{e.preventDefault();mb.classList.add('over')}));['dragleave','drop'].forEach(n=>mb.addEventListener(n,e=>{e.preventDefault();mb.classList.remove('over')}));mb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+$('sampleBtn').onclick=()=>load(GRADE.sampleCSV(),'Sample site (invented)');
+$('dl').onclick=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([GRADE.sampleCSV()],{type:'text/csv'}));a.download='sample-grid.csv';a.click()};
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R)drawMap()},120)});
+// agent
+function planView(p,note){
+  let h='<h4>'+esc(p.headline)+'</h4>';if(p.answer)h+='<p><b>Answer:</b> '+esc(p.answer)+'</p>';
+  p.moves.forEach((m,i)=>h+='<div class="mv"><b>'+(i+1)+'. Lot '+esc(m.lot)+'</b>'+esc(m.action)+'<span class="f">'+esc(m.facts)+'</span>'+(m.why?'<span class="w">'+esc(m.why)+'</span>':'')+'</div>');
+  h+='<pre id="msgtxt">'+esc(p.message)+'</pre><button class="btn" id="copy">Copy the crew message</button>'+(note?'<p class="status" style="margin-top:10px">'+esc(note)+'</p>':'');
+  $('planout').innerHTML=h;$('planout').style.display='block';$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(p.message);$('copy').textContent='Copied'};
+}
+function setApi(u){api=String(u||'').replace(/\/$/,'');ping()}
+async function ping(){
+  if(!api){$('amode').textContent='Rule-based plan in your browser. Connect a backend to let an AI agent investigate.';$('code').style.display='none';$('live').style.display='none';return}
+  try{const j=await(await fetch(api+'/api/agent')).json();$('code').style.display=j.needsCode?'':'none';$('live').style.display=j.feed?'':'none';$('amode').textContent=j.enabled?'AI agent on ('+j.provider+', '+j.model+'). It reads the lots with tools before it answers.':'Backend connected, but no model key is set there. You get the rule-based plan.'}
+  catch(e){$('amode').textContent='Could not reach that backend. Using the rule-based plan in your browser.';api=''}
+}
+$('plan').onclick=async()=>{
+  if(!g)return;const m=$('amsg');m.className='msg';$('steps').innerHTML='';
+  if(!api){planView(AGENT.basePlan(R),'Rule-based plan. Connect an agent backend and it can also answer questions about this site.');return}
+  $('plan').disabled=true;$('plan').textContent='Working…';
+  try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:csvText,tol,ready,question:$('q').value,code:$('code').value})}),j=await r.json();
+    if(!r.ok){m.textContent=j.error||'Something went wrong.';m.className='msg bad'}
+    else{$('steps').innerHTML=(j.trace||[]).map(s=>'<li>'+esc(s.note)+'</li>').join('');planView(j.plan,j.error?j.error+' Showing the rule-based plan.':j.note||'')}
+  }catch(e){m.textContent='Could not reach the backend.';m.className='msg bad'}
+  $('plan').disabled=false;$('plan').textContent='Plan the week';
+};
+$('live').onclick=async()=>{const m=$('amsg');m.className='msg';try{const r=await fetch(api+'/api/feed',{headers:{'x-access-code':$('code').value}}),j=await r.json();if(!r.ok){m.textContent=j.error;m.className='msg bad';return}load(j.csv,'Latest scan (live)')}catch(e){m.textContent='Could not reach the backend.';m.className='msg bad'}};
+function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('gc_api',u)}catch(e){}setApi(u)}
+$('conbtn').onclick=connect;
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('gc_api',q)}else if(!u)u=localStorage.getItem('gc_api')||''}catch(e){}
+  if(u)$('apiurl').value=u;setApi(u);load(GRADE.sampleCSV(),'Sample site (invented)')})();
+</script>
+</body>
+</html>

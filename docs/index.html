@@ -3,663 +3,455 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pace watch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Grade check</title>
 <style>
-:root{--paper:#F6F6F1;--ink:#1A2118;--mut:#55626A;--faint:#8794A0;--rule:rgba(16,24,28,.14);--soft:rgba(16,24,28,.06);--done:#3B6E47;--hand:#C28F2C;--fail:#B4452E;--none:#D3D8DB;--failbg:#F9ECE6;--goodbg:#E7F0E8;
---serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans)}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
-.top{display:flex;align-items:baseline;justify-content:space-between;padding:24px 0 20px}
-.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
-.tag{color:var(--mut);font-size:14px}
-.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:500;font-size:15px}
-.btn:hover{background:var(--soft)}.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover{background:#27343B}
-.btn.sm{height:32px;padding:0 12px;font-size:14px;border-radius:6px;border-color:var(--rule)}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{--paper:#EEEADC;--panel:#F7F4EA;--ink:#17252B;--mut:#58676B;--faint:#8B9693;--rule:rgba(23,37,43,.18);--soft:rgba(23,37,43,.09);--cut:#C0391E;--fill:#255AA8;--ok:#4C7A52;--amber:#B27D14;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--sans:"Barlow",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px 64px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 0 18px;border-bottom:2px solid var(--ink)}
+.brand h1{font:600 46px/0.95 var(--cond);margin:0;letter-spacing:.005em}
+.brand p{margin:6px 0 0;color:var(--mut);font-size:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:3px;padding:9px 16px;font-weight:500;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.pri{background:var(--ink);color:var(--paper)}.btn.pri:hover{background:#2b3d45}
 .btn[disabled]{opacity:.5;cursor:default}
-.lnk{background:none;border:0;padding:0;font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule);cursor:pointer}
-.lnk:hover{text-decoration-color:var(--ink)}
-.num{font-variant-numeric:tabular-nums}
-/* start */
-.hero{padding:40px 0 20px}
-h1{font-family:var(--serif);font-weight:500;font-size:64px;line-height:1.02;letter-spacing:-.03em;margin:0 0 22px;max-width:12em}
-.lede{font-size:19px;color:var(--mut);max-width:32em;margin:0 0 28px}
-.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.demo{margin:48px 0 0;padding:28px 0 0;border-top:1px solid var(--rule)}
-.cap{font-size:13px;color:var(--mut);margin:12px 0 0;max-width:46em}
-.need{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin:44px 0 20px;padding-top:24px;border-top:1px solid var(--rule)}
-.need h2{grid-column:1/-1;font-size:15px;font-weight:600;margin:0 0 10px}
-.need div{padding:10px 0;border-top:1px solid var(--soft);font-size:14px;color:var(--mut)}.need b{display:block;color:var(--ink);font-weight:600}
-.drop{margin:22px 0 0;color:var(--mut);font-size:14px;padding:18px 20px;border:1.5px dashed #B8BEC2;border-radius:10px;max-width:34em}.drop b{display:block;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:2px}
-.drop.over{background:var(--goodbg);border-color:var(--done)}
-.err{display:none;margin-top:16px;background:var(--failbg);color:#7A2410;border-radius:8px;padding:12px 14px;font-size:14px;max-width:38em}
-/* results */
-#res{display:none;padding:12px 0 90px}
-.when{color:var(--mut);font-size:14px;margin:0 0 14px}
-h2.big{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.08;letter-spacing:-.025em;margin:0 0 34px;max-width:19em}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:56px}
-.tile{padding:18px 24px 18px 0;border-right:1px solid var(--rule);margin-right:24px}.tile:last-child{border-right:0;margin-right:0}
-.tile .l{font-size:14px;color:var(--mut)}.tile .v{font-family:var(--serif);font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
-.tile .c{font-size:14px;color:var(--mut)}.tile .c.down{color:var(--fail)}.tile .c.up{color:var(--done)}
-.sec{margin:0 0 64px}
-.sec>h3{font-family:var(--serif);font-size:28px;font-weight:500;letter-spacing:-.015em;margin:0 0 6px}
-.sec>.sub{color:var(--mut);margin:0 0 24px;max-width:44em}
-/* call tape */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;align-items:center}
-.chip{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--rule);background:transparent;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip.bad:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--fail);margin-right:8px}
-.chip.good:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--done);margin-right:8px}
-select{height:34px;border:1px solid var(--rule);border-radius:8px;background:transparent;padding:0 10px;max-width:100%;font-size:14px}
-.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:14px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
-.tapehead{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
-.tapehead b{font-family:var(--serif);font-size:22px;font-weight:500}
-svg text{font-family:var(--sans);font-size:12px;fill:var(--faint)}
-/* findings */
-.find{display:grid;grid-template-columns:230px 1fr;gap:12px 40px;padding:28px 0;border-top:1px solid var(--rule)}
-.find:last-of-type{border-bottom:1px solid var(--rule)}
-.pair{font-family:var(--serif);font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1;white-space:nowrap}
-.pair .a{color:var(--faint)}.pair .ar{font-size:26px;color:var(--faint);margin:0 8px;vertical-align:4px;font-family:var(--sans)}.pair .b{color:var(--fail)}
-.pair small{display:block;white-space:normal;font-family:var(--sans);font-size:14px;letter-spacing:0;color:var(--mut);margin-top:10px;font-weight:400}
-.find h4{font-size:19px;font-weight:600;margin:0 0 2px;letter-spacing:-.01em}.find .where{color:var(--mut);margin-bottom:12px}
-.find p{margin:0 0 6px;max-width:44em}.k{color:var(--mut)}
-.row{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
-.win{border-left:3px solid var(--done);padding:6px 0 6px 14px;margin-top:18px}
-.xi{display:grid;grid-template-columns:230px 1fr;gap:6px 40px;padding:20px 0;border-top:1px solid var(--rule)}.xi:last-child{border-bottom:1px solid var(--rule)}.xi .xh{font-family:var(--serif);font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1.1}.xi h4{font-size:18px;font-weight:600;margin:0 0 2px}.xi p{margin:0;max-width:44em}.xi .xs{color:var(--mut);margin-bottom:6px}@media(max-width:900px){.xi{grid-template-columns:1fr}}
-.none{padding:18px 0;color:var(--mut);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.drill{display:none;grid-column:1/-1;margin-top:10px;padding:20px 0 0;border-top:1px solid var(--soft)}
-.drill h5{font-size:14px;font-weight:600;margin:0 0 8px}
-.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
-.tk{display:none;grid-column:1/-1;white-space:pre-wrap;font-size:14px;border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin-top:6px;color:#26333A}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{font-weight:500;color:var(--mut);text-align:left;font-size:14px;padding:0 12px 8px 0;border-bottom:1px solid var(--rule)}
-td{padding:9px 12px 9px 0;border-bottom:1px solid var(--soft);vertical-align:middle}
-td.r,th.r{text-align:right}
-.delta{font-size:14px}.delta.d{color:var(--fail)}.delta.u{color:var(--done)}.delta.f{color:var(--faint)}
-.bar{display:inline-block;height:6px;border-radius:2px;background:var(--done);vertical-align:middle;margin-right:10px;opacity:.85}
-/* agent */
-.mode{color:var(--mut);margin:0 0 14px;font-size:14px}
-.qrow{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.qrow input{flex:1;min-width:240px;height:44px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:0 2px;border-radius:0}
-.qrow input:focus-visible{outline:0;border-bottom-width:3px}
-#code{display:none;width:160px;flex:none!important;min-width:0!important}
-.steps{margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mut)}
-.steps li{padding:3px 0 3px 18px;position:relative}.steps li:before{content:"";position:absolute;left:0;top:12px;width:8px;height:8px;border-radius:2px;background:var(--done)}
-.plan{margin-top:24px;padding-top:6px}
-.plan .head{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1.25;margin:0 0 10px;max-width:30em}
-.plan .ans{border-left:3px solid var(--done);padding:4px 0 4px 14px;margin:14px 0}
-.act{padding:14px 0;border-top:1px solid var(--rule)}.act .t{font-weight:600;font-size:17px}.act .w{color:#33414A;margin:2px 0;max-width:46em}.act .o{font-size:14px;color:var(--faint)}
-.note{white-space:pre-wrap;border-left:3px solid var(--rule);padding:6px 0 6px 20px;margin:16px 0;max-width:46em}
-details.rd{margin-top:32px;color:var(--mut);font-size:14px}details.rd summary{cursor:pointer}.pad{padding:14px 0 0}
-h5.s{font-size:14px;font-weight:600;margin:28px 0 6px}
-#grid,.drill{overflow-x:auto}
-@media(max-width:900px){.wrap{padding:0 20px}.bar{display:none}th,td{padding-right:8px}h1{font-size:42px}.lede{font-size:17px}.tag{display:none}h2.big{font-size:32px}.tiles{grid-template-columns:1fr 1fr}.tile{border-right:0;margin-right:0;padding-right:12px;border-bottom:1px solid var(--soft)}.find{grid-template-columns:1fr}.dg{grid-template-columns:1fr}.need{grid-template-columns:1fr}.pair{font-size:38px}}
+.sheet{display:flex;flex-wrap:wrap;gap:4px 22px;padding:10px 0;font:400 13px/1.4 var(--mono);color:var(--mut);border-bottom:1px solid var(--rule)}
+.sheet b{font-weight:500;color:var(--ink)}
+.err{display:none;margin:14px 0 0;background:#F6DDD5;color:#6B2210;border-radius:3px;padding:10px 14px;font-size:15px;max-width:44em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.kpi{padding:22px 24px 20px 0;border-right:1px solid var(--rule);margin-right:24px}.kpi:last-child{border-right:0;margin-right:0}
+.kpi .n{font:600 68px/0.95 var(--cond);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.kpi .n small{font:500 28px var(--cond);color:var(--mut);margin-left:4px}
+.kpi .l{color:var(--mut);font-size:15px;margin-top:6px}
+.kpi.cut .n{color:var(--cut)}.kpi.fill .n{color:var(--fill)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 40px;padding-top:28px}
+h2{font:600 26px/1.1 var(--cond);margin:0 0 4px}
+.sub{color:var(--mut);font-size:15px;margin:0 0 14px;max-width:46em}
+.mapcard{position:relative}
+.maphead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.legend{display:flex;align-items:center;gap:10px;font:400 12px var(--mono);color:var(--mut)}
+.ramp{width:220px;height:10px;border:1px solid var(--rule);background:linear-gradient(90deg,#1E4E8C,#BFD3EA 38%,#DDE6D3 50%,#F2C9A8 62%,#B5301A)}
+.mapbox{position:relative;border:1.5px solid var(--ink);background:var(--panel);line-height:0}
+canvas{width:100%;display:block;cursor:crosshair;image-rendering:auto}
+.axis{position:absolute;font:400 11px var(--mono);color:var(--mut);line-height:1;pointer-events:none}
+.hover{font:400 13px var(--mono);color:var(--ink);min-height:20px;margin:8px 0 0}
+.drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(23,37,43,.72);color:var(--paper);font:600 28px var(--cond);line-height:1.2}
+.mapbox.over .drop{display:flex}
+.sec{margin-top:34px}
+.sec svg{width:100%;height:auto;display:block;border:1.5px solid var(--ink);background:var(--panel)}
+.sec svg text{font:400 11px var(--mono);fill:var(--mut)}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0;max-width:52em}
+.cap i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px -1px 0}
+aside{border-left:1px solid var(--rule);padding-left:32px;min-width:0}
+.ctl{padding:0 0 22px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;margin:12px 0 4px}
+.ctl label span{font:500 14px var(--mono)}
+input[type=range]{width:100%;accent-color:var(--ink);margin:0}
+.ctl small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.lot h3{font:600 40px/1 var(--cond);margin:0}
+.lot .st{display:inline-block;margin-left:10px;font:500 14px var(--sans);padding:2px 9px;border-radius:99px;vertical-align:6px;border:1.5px solid currentColor}
+.st.Ready{color:var(--ok)}.st.Cut,.st.Cut\ and\ fill{color:var(--cut)}.st.Fill{color:var(--fill)}.st.Fine\ grade,.st.Not\ scanned{color:var(--amber)}
+.lot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0;font-size:15px}
+.lot dt{color:var(--mut)}.lot dd{margin:0;font:500 14px/1.6 var(--mono);text-align:right}
+.lot p{margin:8px 0 0}
+.agent{margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}
+.agent .row{display:flex;gap:8px;margin:10px 0}
+.agent input[type=text],.agent input[type=password]{flex:1;min-width:0;height:42px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:0 2px;border-radius:0}
+.agent .status{font-size:13px;color:var(--mut);margin:0 0 6px}
+.agent .msg{margin-top:12px;padding:10px 12px;border-radius:3px;font-size:14px;display:none}
+.agent .msg.bad{display:block;background:#F6DDD5;color:#6B2210}
+#steps{font:400 12.5px/1.6 var(--mono);color:var(--mut);margin:10px 0 0;padding:0;list-style:none}
+#steps li:before{content:"› ";color:var(--faint)}
+.plan{margin-top:14px;display:none}
+.plan h4{font:600 20px/1.2 var(--cond);margin:0 0 10px}
+.mv{padding:10px 0;border-top:1px solid var(--rule);font-size:15px}
+.mv b{font:600 22px var(--cond);margin-right:8px}
+.mv .f{display:block;font:400 12.5px var(--mono);color:var(--mut);margin-top:2px}
+.mv .w{display:block;color:var(--mut);margin-top:2px}
+.plan pre{white-space:pre-wrap;font:400 13px/1.55 var(--mono);background:var(--panel);border:1px solid var(--rule);padding:12px;margin:12px 0 8px}
+.board{grid-column:1/-1;margin-top:40px;padding-top:26px;border-top:2px solid var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tile{border:1.5px solid var(--rule);background:var(--panel);border-radius:3px;padding:10px 12px;cursor:pointer;text-align:left;line-height:1.25}
+.tile:hover{border-color:var(--ink)}.tile.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tile b{font:600 24px/1 var(--cond);display:block}
+.tile span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.tile i{display:block;height:4px;margin-top:8px;background:var(--soft);position:relative}.tile i u{position:absolute;left:0;top:0;bottom:0;display:block}
+.tile.Ready i u{background:var(--ok)}.tile.Cut i u,.tile.Cut\ and\ fill i u{background:var(--cut)}.tile.Fill i u{background:var(--fill)}.tile.Fine\ grade i u,.tile.Not\ scanned i u{background:var(--amber)}
+.how{margin-top:40px;padding-top:22px;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:0 48px;font-size:15px;color:var(--mut)}
+.how h3{font:600 22px var(--cond);color:var(--ink);margin:0 0 6px}
+.how a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.how code{font:400 13px var(--mono);color:var(--ink)}
+.how p{margin:0 0 10px}
+@media(max-width:1000px){.wrap{padding:0 18px 48px}main{grid-template-columns:1fr}aside{border-left:0;padding-left:0;margin-top:30px;border-top:2px solid var(--ink);padding-top:24px}.kpis{grid-template-columns:1fr 1fr}.kpi{border-right:0;margin-right:0;padding:16px 0;border-bottom:1px solid var(--soft)}.kpi .n{font-size:52px}.tiles{grid-template-columns:repeat(3,1fr)}.how{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.brand h1{font-size:40px}.ramp{width:150px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><div class="logo">Pace watch</div><div class="tag">A weekly view of drone scans against the plan</div></div>
-
+<header class="top">
+  <div class="brand"><h1>Grade check</h1><p>Design surface against the latest scan, lot by lot</p></div>
+  <div class="acts"><button class="btn" id="sampleBtn">Sample site</button><label class="btn pri" for="file">Upload a scan</label><input id="file" type="file" accept=".csv,.tsv,.txt" hidden></div>
+</header>
+<div class="sheet" id="sheet"></div>
+<div class="err" id="err"></div>
+<div class="kpis" id="kpis"></div>
 <main>
-<section id="start" class="hero">
-  <h1>Which zones are falling behind plan, and why</h1>
-  <p class="lede">Upload an export of lot checks from your drone scans. You get the phases and zones where the on-plan rate fell, the reason that grew, a ticket for the project team and a note for each project, plus any zone that stopped being scanned.</p>
-  <div class="acts"><button class="btn pri" id="sample">Try the sample: 3 projects, 3 phases each</button><label class="btn" for="file">Choose a file</label><input id="file" type="file" accept=".csv,.tsv,.txt,.psv" hidden></div>
-  <div class="acts" id="livebox" style="display:none;margin-top:14px"><input id="lcode" type="password" placeholder="Access code" aria-label="Access code for live data" autocomplete="off" style="height:44px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;width:170px;font:inherit;padding:0 2px"><button class="btn" id="live">Load live data</button><span class="tag" id="livenote"></span></div>
-  <div class="drop" id="drop"><b>Drop a file here</b>CSV, TSV or pipe-delimited. It is read in your browser and nothing is stored.</div>
-  <div class="err" id="err"></div>
-  <div class="demo"><div id="demotape"></div><p class="cap">Every square is one lot check in a scan. This is invented data for one zone of rough grading over 28 days. When crews stopped showing up, the red squares appeared.</p></div>
-  <div class="need">
-    <h2>What the file needs</h2>
-    <div><b>date</b>Required. The date of the scan: 2026-12-08 or 12/08/2026.</div>
-    <div><b>status</b>Required. On plan, behind plan, needs review, not captured and similar words are understood.</div>
-    <div><b>project</b>The community or site.</div>
-    <div><b>phase</b>Rough grading, utilities, fine grading and so on.</div>
-    <div><b>zone</b>Block, section or area. Needed to find a problem in one place, and to spot a zone that stopped being scanned.</div>
-    <div><b>reason and lot</b>Why a lot is behind, and the lot number. Needed to say why.</div>
-  </div>
-</section>
-
-<section id="res">
-  <p class="when" id="when"></p>
-  <h2 class="big" id="headline"></h2>
-  <div class="tiles" id="tiles"></div>
-
-  <div class="sec">
-    <h3>The scan tape</h3>
-    <p class="sub">Each square is one lot check. Pick a finding or any project and phase to see how it went scan by scan. The shaded days are this week.</p>
-    <div class="chips" id="chips"></div>
-    <div class="tapehead"><b id="tapetitle"></b><span class="k" id="tapesub"></span></div>
-    <div id="chart"></div>
-    <div class="legend" id="legend"></div>
-  </div>
-
-  <div class="sec" id="issues"></div>
-  <div class="sec" id="extras" style="display:none"></div>
-
-  <div class="sec">
-    <h3>Every project and phase</h3>
-    <p class="sub">This week, with the change from the three weeks before.</p>
-    <div id="grid"></div>
-  </div>
-
-  <div class="sec">
-    <h3>Ask the agent</h3>
-    <p class="sub">It reads the export with tools, checks the numbers, and ranks what to do first.</p>
-    <p class="mode" id="amode"></p>
-    <div class="qrow"><input id="q" placeholder="Optional question, for example: is Larkspur Meadows behind in every zone?" aria-label="Question"><input id="code" type="password" placeholder="Access code" aria-label="Access code" autocomplete="off"><button class="btn pri" id="go">Review this week</button></div>
-    <div class="qrow" id="connect" style="display:none;margin-top:14px"><input id="apiurl" placeholder="https://your-deployment.workers.dev" aria-label="Agent backend address"><button class="btn" id="conbtn">Connect</button></div>
-    <ul class="steps" id="steps"></ul>
-    <div id="planout"></div>
-  </div>
-
-  <div class="sec">
-    <h3>Tickets and customer notes</h3>
-    <p class="sub">Written from the numbers in the export. Review before you send; nothing here is sent for you.</p>
-    <div id="outs"></div>
-  </div>
-
-  <div class="acts"><button class="btn" id="dl">Download report</button><button class="btn" id="again">Start over</button></div>
-  <details class="rd" id="read"></details>
-</section>
+  <section>
+    <div class="mapcard">
+      <div class="maphead"><div><h2>Where the ground is off</h2><p class="sub" style="margin:0">Scan minus design. Click a lot to read it, and click anywhere to move the section line.</p></div>
+        <div class="legend"><span>fill</span><span class="ramp"></span><span>cut</span></div></div>
+      <div class="mapbox" id="mapbox"><canvas id="map" aria-label="Map of the difference between design and scan"></canvas><div class="drop">Drop a scan to load it</div></div>
+      <div class="hover" id="hover">Move over the map to read a point.</div>
+    </div>
+    <div class="sec">
+      <h2>Section</h2>
+      <p class="sub" id="secsub"></p>
+      <div id="section"></div>
+      <p class="cap"><i style="background:#C0391E"></i>Scan above design: cut. <i style="background:#255AA8"></i>Scan below design: fill. The pale band is the tolerance.</p>
+    </div>
+  </section>
+  <aside>
+    <div class="ctl">
+      <label for="tol">Tolerance <span id="tolv"></span></label><input id="tol" type="range" min="0.03" max="0.3" step="0.01" value="0.10">
+      <label for="rdy">A lot is ready at <span id="rdyv"></span></label><input id="rdy" type="range" min="0.6" max="1" step="0.01" value="0.9">
+      <small>Everything on the page recomputes as you move these.</small>
+    </div>
+    <div class="lot" id="lot"></div>
+    <div class="agent" id="agent">
+      <h2>Plan the crew week</h2>
+      <p class="status" id="amode"></p>
+      <div class="row"><input type="text" id="q" placeholder="Optional question, for example: can A2's cut fill D5?" aria-label="Question"></div>
+      <div class="row"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="plan">Plan the week</button><button class="btn" id="live" style="display:none">Load latest scan</button></div>
+      <div class="msg" id="amsg"></div>
+      <ul id="steps"></ul>
+      <div class="plan" id="planout"></div>
+      <details style="margin-top:14px;font-size:13px;color:var(--mut)"><summary style="cursor:pointer">Connect an agent backend</summary><div class="row"><input type="text" id="apiurl" placeholder="https://your-backend.example" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details>
+    </div>
+  </aside>
+  <section class="board"><h2>Every lot</h2><p class="sub">Click a lot to see it on the map.</p><div class="tiles" id="tiles"></div></section>
+  <section class="how" style="grid-column:1/-1">
+    <div><h3>What the file needs</h3><p>One row per grid cell, in feet: <code>x, y, design, scan</code> and, if you have lots, <code>lot</code>. Cells must be square and evenly spaced. Leave <code>scan</code> blank where the drone saw nothing. Without a lot column the site is cut into equal blocks.</p><p><a href="#" id="dl">Download the sample file</a> to see the format.</p></div>
+    <div><h3>What this is and is not</h3><p>The numbers are plain arithmetic on your grid: scan minus design, summed beyond the tolerance. They are not a survey. The sample site is invented. Volumes ignore swell, shrink and haul distance.</p></div>
+  </section>
 </main>
 </div>
-
 <script src="config.js"></script>
 <script>
-const __mods={},__src={};
-__src["engine"]=function(module,require){'use strict';
-// A configurable "did it work this week" engine. It reads an export (CSV, TSV, pipe or semicolon), sorts every row into one of
-// five outcome classes, and compares this week with the three weeks before, per customer, workflow and sub-segment.
-// Inside the code, a row is called a "call", the three levels are customer / workflow / payer, and the outcome classes are
-// completed / handoff / failed / noanswer / other. Each company's domain.js gives those names its own words.
-function make(cfg) {
-  const U = cfg.unit; // ['edit', 'edits']
-  const MAP = {}; Object.entries(cfg.syn).forEach(([k, v]) => v.split(' ').forEach(w => (MAP[w] = MAP[w] || k)));
-  const norm = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
-  function detectDelim(lines) {
-    let best = ',', score = 0;
-    for (const d of [',', '\t', '|', ';']) {
-      const counts = lines.slice(0, 25).map(l => l.split(d).length).sort((a, b) => a - b);
-      const mode = counts[Math.floor(counts.length / 2)]; const same = counts.filter(c => c === mode).length / counts.length;
-      const sc = mode > 1 ? same * Math.min(mode, 30) : 0; if (sc > score) { score = sc; best = d; }
-    }
-    return best;
-  }
-  function records(text, delim) {
-    const out = []; let f = [], cur = '', q = false, line = 1, start = 1;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else { if (ch === '\n') line++; cur += ch; } continue; }
-      if (ch === '"' && cur === '') { q = true; continue; }
-      if (ch === delim) { f.push(cur); cur = ''; continue; }
-      if (ch === '\r') continue;
-      if (ch === '\n') { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); f = []; cur = ''; line++; start = line; continue; }
-      cur += ch;
-    }
-    if (cur !== '' || f.length) { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); }
-    return out;
-  }
-  function when(s) {
-    s = String(s || '').trim(); if (!s) return null; let m;
-    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s))) return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
-    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s))) return Date.UTC(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0));
-    return null;
-  }
-  const DAY = 864e5, dayStr = ms => new Date(ms).toISOString().slice(0, 10), startOfDay = ms => Math.floor(ms / DAY) * DAY;
-  function outcomeOf(v) { const s = String(v || '').toLowerCase(); for (const [cls, re] of cfg.outcomes) if (re.test(s)) return cls; return 'other'; }
-  const OUTCOME_LABEL = cfg.labels;
-  const reached = s => s.completed + s.handoff + s.failed + s.other;
-  const rate = s => (reached(s) ? s.completed / reached(s) : null);
-  const blank = () => ({ calls: 0, completed: 0, handoff: 0, failed: 0, noanswer: 0, other: 0, secs: 0, doneSecs: 0, amt: 0, failAmt: 0 });
-  function tally(s, c) { s.calls++; s[c.outcome]++; s.secs += c.secs; s.amt += c.amt; if (c.outcome === 'completed') s.doneSecs += c.secs; if (c.outcome === 'failed') s.failAmt += c.amt; }
-  function zDrop(a, na, b, nb) { if (!na || !nb) return 0; const p = (a * na + b * nb) / (na + nb); const se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb)); return se ? (a - b) / se : 0; }
-  const playbook = r => { const s = String(r || '').toLowerCase(); const hit = cfg.playbook.find(p => p[0].test(s)); return hit ? hit[1] : cfg.playbookDefault; };
-  const pct = x => (x == null ? 'n/a' : Math.round(x * 100) + '%');
-  const low = s => String(s).replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase());
-  const money = n => '$' + Math.round(n).toLocaleString('en-US');
-  const rateName = cfg.rate.name; // 'upheld rate'
-  const minReached = cfg.minReached || 25;
-
-  function analyze(text, opts) {
-    opts = opts || {};
-    const t = String(text || '').replace(/^﻿/, '');
-    if (!t.trim()) return { error: 'The file is empty.' };
-    if (t.slice(0, 4) === 'PK\u0003\u0004') return { error: 'This is an Excel file. Open it and save as CSV, then upload the CSV.' };
-    if (t.startsWith('%PDF')) return { error: 'This is a PDF. Upload the export as CSV, TSV or pipe-delimited text.' };
-    if (/\u0000/.test(t.slice(0, 2000))) return { error: 'This looks like a binary file, not text. Upload a CSV, TSV or pipe-delimited export.' };
-    const raw = t.split(/\r?\n/); const delim = detectDelim(raw.filter(l => l.trim()));
-    const recs = records(t, delim); if (recs.length < 2) return { error: 'The file needs a header row and at least one ' + U[0] + '.' };
-    const header = recs[0].f; const col = {};
-    header.forEach((h, i) => { const k = MAP[norm(h)]; if (k && !(k in col)) col[k] = i; });
-    const missing = ['ts', 'outcome'].filter(k => !(k in col));
-    if (missing.length) return { error: 'Missing ' + missing.map(k => cfg.need[k]).join(' and ') + '. Columns seen: ' + header.map(h => h.trim()).filter(Boolean).join(', ') + '.' };
-    const get = (r, k) => (k in col && r.f[col[k]] !== undefined ? String(r.f[col[k]]).trim() : '');
-    const calls = []; let noDate = 0;
-    for (const r of recs.slice(1)) {
-      const ms = when(get(r, 'ts')); if (ms === null) { noDate++; continue; }
-      calls.push({ id: get(r, 'call_id') || 'line ' + r.line, line: r.line, ms, day: startOfDay(ms), customer: get(r, 'customer') || cfg.all.customer, workflow: get(r, 'workflow') || cfg.all.workflow, payer: get(r, 'payer') || '', unit: get(r, 'unit'), outcome: outcomeOf(get(r, 'outcome')), rawOutcome: get(r, 'outcome'), reason: get(r, 'reason'), secs: parseFloat(get(r, 'duration')) || 0, amt: parseFloat(String(get(r, 'amount')).replace(/[$,\s]/g, '')) || 0 });
-    }
-    if (!calls.length) return { error: 'No ' + U[1] + ' had a readable date. Dates can look like 2026-12-08, 2026-12-08 14:30 or 12/08/2026.' };
-    const maxDay = Math.max.apply(null, calls.map(c => c.day)); const asOf = opts.asOf ? startOfDay(when(opts.asOf)) : maxDay;
-    const recentFrom = asOf - 6 * DAY, baseFrom = recentFrom - 21 * DAY, minDay = Math.min.apply(null, calls.map(c => c.day));
-    const win = c => (c.day >= recentFrom && c.day <= asOf ? 'recent' : c.day >= baseFrom && c.day < recentFrom ? 'base' : null);
-    const hasBaseline = minDay < recentFrom, hasAmount = 'amount' in col;
-    const seg = (key) => { const m = new Map(); calls.forEach(c => { const w = win(c); const k = key(c); let o = m.get(k); if (!o) { o = { all: blank(), recent: blank(), base: blank() }; m.set(k, o); } tally(o.all, c); if (w) tally(o[w], c); }); return m; };
-    const cellMap = seg(c => c.customer + '\u0001' + c.workflow), payerMap = seg(c => c.customer + '\u0001' + c.workflow + '\u0001' + c.payer);
-    const cells = [...cellMap.entries()].map(([k, o]) => { const [customer, workflow] = k.split('\u0001'); return { customer, workflow, calls: o.all.calls, rate: rate(o.all), recent: o.recent, base: o.base, rateRecent: rate(o.recent), rateBase: rate(o.base), all: o.all }; });
-    const payers = [...payerMap.entries()].map(([k, o]) => { const [customer, workflow, payer] = k.split('\u0001'); return { customer, workflow, payer, recent: o.recent, base: o.base, rateRecent: rate(o.recent), rateBase: rate(o.base), all: o.all }; }).filter(p => p.payer);
-    const reasonShare = (cs, w) => { const m = {}; let n = 0; cs.forEach(c => { if (win(c) !== w || !(c.outcome === 'failed' || c.outcome === 'handoff')) return; const r = c.reason || '(no reason given)'; m[r] = (m[r] || 0) + 1; n++; }); return { m, n }; };
-    const issues = [], wins = [];
-    const test = (rows, level) => rows.forEach(p => {
-      const nB = reached(p.base), nR = reached(p.recent); if (nB < minReached || nR < minReached || p.rateBase === null || p.rateRecent === null) return;
-      const z = zDrop(p.rateBase, nB, p.rateRecent, nR), delta = p.rateRecent - p.rateBase;
-      const inSeg = c => c.customer === p.customer && c.workflow === p.workflow && (level === 'payer' ? c.payer === p.payer : true);
-      const segCalls = calls.filter(inSeg); const a = reasonShare(segCalls, 'base'), b = reasonShare(segCalls, 'recent');
-      let top = null; Object.keys(b.m).forEach(r => { const grew = b.m[r] / (b.n || 1) - (a.m[r] || 0) / (a.n || 1); if (!top || grew > top.grew) top = { reason: r, grew, recentShare: b.m[r] / (b.n || 1), baseShare: (a.m[r] || 0) / (a.n || 1), count: b.m[r] }; });
-      const item = { level, customer: p.customer, workflow: p.workflow, payer: p.payer || '', rateBase: p.rateBase, rateRecent: p.rateRecent, delta, z, nBase: nB, nRecent: nR, reason: top && top.grew > 0.1 ? top : null };
-      if (delta <= -0.10 && z >= 2.5) issues.push(Object.assign(item, { suggestion: playbook(item.reason ? item.reason.reason : '') }));
-      else if (delta >= 0.10 && z <= -2.5) wins.push(item);
-    });
-    if (hasBaseline) { test(payers, 'payer'); test(cells.map(c => ({ customer: c.customer, workflow: c.workflow, payer: '', base: c.base, recent: c.recent, rateBase: c.rateBase, rateRecent: c.rateRecent })), 'workflow'); }
-    const payerKeys = new Set(issues.filter(i => i.level === 'payer').map(i => i.customer + '|' + i.workflow));
-    const cleaned = issues.filter(i => i.level === 'payer' || !payerKeys.has(i.customer + '|' + i.workflow));
-    const winKeys = new Set(wins.filter(i => i.level === 'payer').map(i => i.customer + '|' + i.workflow));
-    const winsClean = wins.filter(i => i.level === 'payer' || !winKeys.has(i.customer + '|' + i.workflow));
-    const segOf = i => (i.level === 'payer' ? payers.find(x => x.customer === i.customer && x.workflow === i.workflow && x.payer === i.payer) : cells.find(x => x.customer === i.customer && x.workflow === i.workflow));
-    cleaned.forEach(i => { const p = segOf(i); i.callsLost = p ? Math.round((i.rateBase - i.rateRecent) * reached(p.recent)) : 0; if (hasAmount && p) { const f = p.recent.failed || 0; i.amountLost = f ? Math.round(i.callsLost * (p.recent.failAmt / f)) : 0; } });
-    cleaned.sort((a, b) => (hasAmount ? (b.amountLost || 0) - (a.amountLost || 0) : 0) || b.callsLost - a.callsLost);
-    const tot = { all: blank(), recent: blank(), base: blank() }; calls.forEach(c => { tally(tot.all, c); const w = win(c); if (w) tally(tot[w], c); });
-    const byDay = {}; calls.forEach(c => { const o = byDay[c.day] = byDay[c.day] || blank(); tally(o, c); });
-    const days = Object.keys(byDay).map(Number).sort((a, b) => a - b).map(d => ({ day: dayStr(d), calls: byDay[d].calls, rate: rate(byDay[d]) }));
-    const labels = {}; calls.forEach(c => { const k = (c.rawOutcome || '(blank)') + '\u0001' + c.outcome; labels[k] = (labels[k] || 0) + 1; });
-    const outcomeLabels = Object.keys(labels).map(k => { const [raw, as] = k.split('\u0001'); return { raw, as, calls: labels[k] }; }).sort((a, b) => b.calls - a.calls);
-    const customers = [...new Set(calls.map(c => c.customer))].sort(); const workflows = [...new Set(calls.map(c => c.workflow))].sort();
-    const R = { delim, asOf: dayStr(asOf), asOfMs: asOf, recentFrom: dayStr(recentFrom), baseFrom: dayStr(baseFrom), hasBaseline, hasAmount, calls, cells, payers, issues: cleaned, wins: winsClean, totals: tot, rate: rate(tot.all), rateRecent: rate(tot.recent), rateBase: rate(tot.base), days, customers, workflows, skipped: noDate, columns: Object.keys(col), outcomeLabels, rows: calls.length, agentMinutes: Math.round(tot.recent.doneSecs / 60) };
-    R.extras = cfg.extras ? cfg.extras(R, { DAY, dayStr, pct, money, reached }) : [];
-    return R;
-  }
-
-  function drill(R, q) {
-    let cs = R.calls.filter(c => c.customer === q.customer && c.workflow === q.workflow && (!q.payer || c.payer === q.payer));
-    if (!cs.length) return null;
-    const weeks = {}; const end = Date.parse(R.asOf + 'T00:00:00Z');
-    cs.forEach(c => { const wk = Math.floor((end - c.day) / (7 * DAY)); const o = weeks[wk] = weeks[wk] || blank(); tally(o, c); });
-    const trend = Object.keys(weeks).map(Number).sort((a, b) => b - a).map(w => ({ weekEnding: dayStr(end - w * 7 * DAY), calls: weeks[w].calls, rate: rate(weeks[w]) }));
-    const reasons = {}; cs.forEach(c => { if (c.outcome === 'failed' || c.outcome === 'handoff') { const r = OUTCOME_LABEL[c.outcome] + ': ' + (c.reason || 'no reason given'); const o = reasons[r] = reasons[r] || { reason: r, total: 0, recent: 0 }; o.total++; if (c.day >= Date.parse(R.recentFrom + 'T00:00:00Z')) o.recent++; } });
-    const sum = blank(); cs.forEach(c => tally(sum, c));
-    const ps = R.payers.filter(p => p.customer === q.customer && p.workflow === q.workflow).map(p => ({ payer: p.payer, calls: p.all.calls, rate: rate(p.all), rateRecent: p.rateRecent, rateBase: p.rateBase, nRecent: reached(p.recent) })).sort((a, b) => (a.rateRecent == null ? 2 : a.rateRecent) - (b.rateRecent == null ? 2 : b.rateRecent));
-    return { customer: q.customer, workflow: q.workflow, payer: q.payer || '', calls: sum.calls, rate: rate(sum), trend, reasons: Object.values(reasons).sort((a, b) => b.recent - a.recent || b.total - a.total).slice(0, 8), payers: q.payer ? [] : ps };
-  }
-  function issueTitle(i) { return i.customer + ', ' + low(i.workflow) + (i.payer ? ', ' + i.payer : '') + ': ' + rateName + (i.delta < 0 ? ' fell' : ' rose') + ' from ' + pct(i.rateBase) + ' to ' + pct(i.rateRecent); }
-
-  function customerNote(R, name) {
-    const cs = R.cells.filter(c => c.customer === name); if (!cs.length) return '';
-    const sum = k => { const o = blank(); cs.forEach(c => ['completed', 'handoff', 'failed', 'noanswer', 'other', 'calls', 'amt', 'failAmt'].forEach(f => (o[f] += c[k][f]))); return o; };
-    const rec = sum('recent'), base = sum('base');
-    const iss = R.issues.filter(i => i.customer === name); const w = R.wins.filter(i => i.customer === name);
-    let m = 'Hi ' + name + ' team,\n\nHere is your ' + cfg.noteTitle + ' for the week ending ' + R.asOf + '.\n\n';
-    m += cfg.cap(U[1]) + ' this week: ' + rec.calls + '. ' + cfg.cap(rateName) + ': ' + pct(rate(rec)) + (R.hasBaseline && rate(base) != null ? ' (the prior three weeks averaged ' + pct(rate(base)) + ')' : '') + '.\n';
-    cs.slice().sort((a, b) => b.recent.calls - a.recent.calls).forEach(c => { if (c.recent.calls) m += '- ' + c.workflow + ': ' + c.recent.calls + ' ' + U[1] + ', ' + pct(c.rateRecent) + ' ' + cfg.rate.verb + '\n'; });
-    if (iss.length) { m += '\nWhat we are working on:\n'; iss.forEach((i, n) => { m += (n + 1) + '. ' + (i.payer ? i.payer + ' ' : '') + low(i.workflow) + ': ' + rateName + ' dropped from ' + pct(i.rateBase) + ' to ' + pct(i.rateRecent) + (i.reason ? ', mostly "' + i.reason.reason + '"' : '') + '. Next step: ' + i.suggestion + '\n'; }); }
-    if (w.length) { m += '\nImproved:\n'; w.forEach(i => (m += '- ' + (i.payer ? i.payer + ' ' : '') + low(i.workflow) + ': ' + pct(i.rateBase) + ' to ' + pct(i.rateRecent) + '\n')); }
-    const ex = (R.extras || []).filter(e => e.customer === name); if (ex.length) { m += '\nAlso on our list:\n'; ex.forEach(e => (m += '- ' + e.head + (e.sub ? ' (' + e.sub + ')' : '') + '\n')); }
-    if (!iss.length && !w.length && !ex.length) m += '\nNothing unusual this week.\n';
-    return m + '\nLet us know if you would like to review any of this on a call.\n\nThank you';
-  }
-  return { analyze, drill, customerNote, issueTitle, playbook, pct, money, low, OUTCOME_LABEL, reached, rate, cfg };
-}
-module.exports = { make };
-
+const GRADE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// Grade check: compares a design surface with the latest scan, cell by cell, and says which lots are ready.
+// Everything here is plain arithmetic on a grid of elevations in feet. No model is involved.
+const CY = 27; // cubic feet per cubic yard
+const MAX_CELLS = 40000;
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const SYN = {
+  x: 'x easting east eastingft xft', y: 'y northing north northingft yft',
+  design: 'design designz designelevation designz proposed proposedgrade proposedsurface finishedgrade finishedsurface designsurface fg target targetelevation plan planelevation',
+  scan: 'scan scanz scanelevation actual actualelevation existing existinggrade existingground existingsurface eg current droneelevation asbuilt latest survey surveyz measured',
+  lot: 'lot lotid lotnumber lotno parcel parcelid unit',
 };
-__src["agentkit"]=function(module,require){'use strict';
-// An agent that reviews a week of exported records with read-only tools and returns a ranked plan.
-// The model proposes; the server checks: unknown segments are dropped and every number is recomputed from the data.
-// Without a model, basePlan() gives a rule-based plan.
-function make(cfg, E) {
-  const { makeClient } = require('./llm');
-  const C = E, pct = E.pct, U = cfg.unit, rn = cfg.rate.name;
-  const lite = x => (x == null ? null : Math.round(x * 1000) / 10);
-  function ticket(R, i) {
-    const t0 = Date.parse(R.recentFrom + 'T00:00:00Z');
-    const ids = R.calls.filter(c => c.customer === i.customer && c.workflow === i.workflow && (!i.payer || c.payer === i.payer) && (c.outcome === 'failed' || c.outcome === 'handoff') && c.day >= t0 && (!i.reason || c.reason === i.reason.reason)).slice(0, 5).map(c => c.id);
-    return {
-      title: C.issueTitle(i),
-      body: cfg.dim.customer[0][0].toUpperCase() + cfg.dim.customer[0].slice(1) + ': ' + i.customer + '\n' + cfg.dim.workflow[0][0].toUpperCase() + cfg.dim.workflow[0].slice(1) + ': ' + i.workflow + (i.payer ? '\n' + cfg.dim.sub[0][0].toUpperCase() + cfg.dim.sub[0].slice(1) + ': ' + i.payer : '') + '\nWindow: ' + R.recentFrom + ' to ' + R.asOf + ' compared with ' + R.baseFrom + ' to ' + R.recentFrom + '\n\n' + cfg.cap(rn) + ' fell from ' + pct(i.rateBase) + ' (' + i.nBase + ' ' + U[1] + ' decided) to ' + pct(i.rateRecent) + ' (' + i.nRecent + '). About ' + i.callsLost + ' more ' + U[1] + ' than usual ' + cfg.rate.badVerb + '.' + (i.amountLost ? ' Roughly ' + E.money(i.amountLost) + ' of flagged value is affected.' : '') + (i.reason ? '\nThe reason that grew most: "' + i.reason.reason + '" (' + i.reason.count + ' ' + U[1] + ', ' + pct(i.reason.recentShare) + ' of problem ' + U[1] + ', up from ' + pct(i.reason.baseShare) + ').' : '\nNo single reason stands out.') + (ids.length ? '\n\nExamples to review: ' + ids.join(', ') : '') + '\n\nSuggested first step: ' + i.suggestion,
-      owner: cfg.owner(i.reason && i.reason.reason),
-    };
-  }
-  const lostText = i => (i.amountLost ? 'about ' + E.money(i.amountLost) + ' affected' : 'about ' + i.callsLost + ' extra ' + U[1]);
-  function headline(R) {
-    if (!R.hasBaseline) return 'This export covers less than a week, so there is nothing to compare yet. Overall ' + rn + ' is ' + pct(R.rate) + '.';
-    const n = R.issues.length; const ex = (R.extras || []).length;
-    if (n) { const lost = R.issues.reduce((a, i) => a + i.callsLost, 0); const amt = R.issues.reduce((a, i) => a + (i.amountLost || 0), 0); return n + (n === 1 ? ' segment slipped' : ' segments slipped') + ' this week, ' + (amt ? 'about ' + E.money(amt) + ' affected' : 'about ' + lost + ' extra ' + U[1] + ' ' + cfg.rate.badVerb) + '. Biggest: ' + C.issueTitle(R.issues[0]) + '.' + (ex ? ' ' + ex + ' more ' + (ex === 1 ? 'item needs' : 'items need') + ' a look below.' : ''); }
-    return 'No segment dropped significantly this week. Overall ' + rn + ' is ' + pct(R.rateRecent) + ' against ' + pct(R.rateBase) + ' before.' + (ex ? ' ' + ex + ' ' + (ex === 1 ? 'item needs' : 'items need') + ' a look below.' : '');
-  }
-  const notes = R => R.customers.map(c => ({ customer: c, subject: cfg.noteSubject(c), body: C.customerNote(R, c) }));
-  function basePlan(R) {
-    const actions = R.issues.map((i, n) => ({ priority: n + 1, title: (i.payer ? i.payer + ': ' : '') + i.workflow + ' for ' + i.customer, why: cfg.cap(rn) + ' fell from ' + pct(i.rateBase) + ' to ' + pct(i.rateRecent) + (i.reason ? '. The reason that grew most is "' + i.reason.reason + '".' : '.') + ' ' + cfg.cap(lostText(i)) + ' this week. ' + i.suggestion, owner: cfg.owner(i.reason && i.reason.reason), customer: i.customer, workflow: i.workflow, payer: i.payer, callsLost: i.callsLost, amountLost: i.amountLost || 0 }));
-    return { headline: headline(R), actions, tickets: R.issues.slice(0, 6).map(i => ticket(R, i)), notes: notes(R), improved: R.wins.map(w => C.issueTitle(w)), source: 'rules' };
-  }
-  const TOOLS = [
-    { name: 'get_summary', description: 'Overall ' + rn + ' this week against the three weeks before, counts, every ' + cfg.dim.customer[0] + ' and ' + cfg.dim.workflow[0] + ', the segments the system already flagged as dropped or improved, and other items it flagged.', input_schema: { type: 'object', properties: {} } },
-    { name: 'list_segments', description: cfg.cap(rn) + ' this week and before for each ' + cfg.dim.customer[0] + ' and ' + cfg.dim.workflow[0] + ' (and ' + cfg.dim.sub[0] + ' if payers=true). Optional filters.', input_schema: { type: 'object', properties: { customer: { type: 'string' }, workflow: { type: 'string' }, payers: { type: 'boolean' }, limit: { type: 'integer' } } } },
-    { name: 'drill_down', description: 'Weekly trend, failure and handoff reasons, and ' + cfg.dim.sub[0] + ' breakdown for one ' + cfg.dim.customer[0] + ' and ' + cfg.dim.workflow[0] + ', optionally one ' + cfg.dim.sub[0] + '.', input_schema: { type: 'object', properties: { customer: { type: 'string' }, workflow: { type: 'string' }, payer: { type: 'string' } }, required: ['customer', 'workflow'] } },
-    { name: 'sample_records', description: 'Real ' + U[0] + ' ids with date, outcome and reason, for a segment. Use to give the team examples to look at.', input_schema: { type: 'object', properties: { customer: { type: 'string' }, workflow: { type: 'string' }, payer: { type: 'string' }, outcome: { type: 'string', enum: ['failed', 'handoff', 'completed', 'noanswer'] }, since_days: { type: 'integer', description: 'Only records in the last N days' }, limit: { type: 'integer' } }, required: ['customer', 'workflow'] } },
-    { name: 'submit_plan', description: 'Finish. Call exactly once after you have verified findings with the other tools.', input_schema: { type: 'object', properties: {
-      headline: { type: 'string', description: 'One or two sentences: how things are going and the most important thing to do' },
-      answer: { type: 'string', description: 'If the user asked a question, the direct answer in plain language' },
-      actions: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, why: { type: 'string', description: 'What changed, with numbers you checked, and the most likely cause' }, owner: { type: 'string' }, customer: { type: 'string' }, workflow: { type: 'string' }, payer: { type: 'string' } }, required: ['title', 'why', 'owner', 'customer', 'workflow'] } } }, required: ['headline', 'actions'] } },
-  ];
-  const lc = s => String(s || '').toLowerCase();
-  const findSeg = (R, a) => R.cells.find(c => lc(c.customer) === lc(a.customer) && lc(c.workflow) === lc(a.workflow));
-  function runTool(name, a, R) {
-    a = a || {};
-    if (name === 'get_summary') return { window_this_week: R.recentFrom + ' to ' + R.asOf, comparison: R.hasBaseline ? R.baseFrom + ' to ' + R.recentFrom : 'none, export is too short', records: R.rows, rate_name: rn, pct_all_time: lite(R.rate), pct_this_week: lite(R.rateRecent), pct_before: lite(R.rateBase), customers: R.customers, workflows: R.workflows, flagged_drops: R.issues.map(i => ({ customer: i.customer, workflow: i.workflow, sub_segment: i.payer || undefined, before_pct: lite(i.rateBase), now_pct: lite(i.rateRecent), extra_lost: i.callsLost, amount_affected: i.amountLost || undefined, top_reason: i.reason ? i.reason.reason : undefined })), flagged_improvements: R.wins.map(i => ({ customer: i.customer, workflow: i.workflow, sub_segment: i.payer || undefined, before_pct: lite(i.rateBase), now_pct: lite(i.rateRecent) })), other_flags: (R.extras || []).map(e => ({ customer: e.customer, item: e.head, detail: e.sub })), note: 'Rates leave out records that are still pending. A segment is only flagged when both windows have ' + (cfg.minReached || 25) + '+ decided records and the drop is statistically clear.' };
-    if (name === 'list_segments') { const lim = Math.min(Math.max(+a.limit || 30, 1), 50); let rows = a.payers ? R.payers : R.cells; rows = rows.filter(r => (!a.customer || lc(r.customer) === lc(a.customer)) && (!a.workflow || lc(r.workflow) === lc(a.workflow))); return { total_matching: rows.length, shown: Math.min(rows.length, lim), segments: rows.slice(0, lim).map(r => ({ customer: r.customer, workflow: r.workflow, sub_segment: r.payer || undefined, records_this_week: r.recent.calls, pct_this_week: lite(r.rateRecent), pct_before: lite(r.rateBase), decided_this_week: C.reached(r.recent) })) }; }
-    if (name === 'drill_down') { const d = C.drill(R, a); if (!d) return { error: 'No records for that ' + cfg.dim.customer[0] + ' and ' + cfg.dim.workflow[0] + '. Use names exactly as in get_summary.' }; return { customer: d.customer, workflow: d.workflow, sub_segment: d.payer || undefined, records: d.calls, weekly_pct: d.trend.map(t => ({ week_ending: t.weekEnding, records: t.calls, pct: lite(t.rate) })), reasons_for_failed_or_handoff: d.reasons, sub_segments: d.payers.map(p => ({ name: p.payer, pct_this_week: lite(p.rateRecent), pct_before: lite(p.rateBase), decided_this_week: p.nRecent })) }; }
-    if (name === 'sample_records') { const since = a.since_days ? R.asOfMs - (+a.since_days - 1) * 864e5 : -Infinity; const l = R.calls.filter(c => lc(c.customer) === lc(a.customer) && lc(c.workflow) === lc(a.workflow) && (!a.payer || lc(c.payer) === lc(a.payer)) && (!a.outcome || c.outcome === a.outcome) && c.day >= since); const lim = Math.min(Math.max(+a.limit || 8, 1), 15); return { total_matching: l.length, shown: Math.min(l.length, lim), records: l.slice(-lim).map(c => ({ id: c.id, date: new Date(c.day).toISOString().slice(0, 10), sub_segment: c.payer || undefined, outcome: c.rawOutcome, reason: c.reason || undefined, amount: c.amt || undefined })) }; }
-    return { error: 'Unknown tool ' + name };
-  }
-  function describe(n, a, out) {
-    if (out.error) return 'No result';
-    if (n === 'get_summary') return 'Read the weekly summary';
-    if (n === 'list_segments') return 'Compared ' + out.shown + ' ' + (a.payers ? cfg.dim.sub[0] + ' ' : '') + 'segments' + (a.customer ? ' for ' + a.customer : '');
-    if (n === 'drill_down') return 'Drilled into ' + out.customer + ', ' + E.low(out.workflow) + (out.sub_segment ? ', ' + out.sub_segment : '');
-    if (n === 'sample_records') return 'Pulled ' + out.shown + ' of ' + out.total_matching + ' example ' + U[1];
-    return n;
-  }
-  function clean(p, R) {
-    const str = (v, n) => String(v == null ? '' : v).slice(0, n); const actions = [];
-    (Array.isArray(p.actions) ? p.actions : []).slice(0, 12).forEach(a => {
-      const cell = findSeg(R, a); if (!cell) return;
-      const payer = a.payer ? (R.payers.find(x => x.customer === cell.customer && x.workflow === cell.workflow && lc(x.payer) === lc(a.payer)) || {}).payer || '' : '';
-      const issue = R.issues.find(i => i.customer === cell.customer && i.workflow === cell.workflow && (i.payer || '') === payer) || R.issues.find(i => i.customer === cell.customer && i.workflow === cell.workflow);
-      actions.push({ title: str(a.title, 140), why: str(a.why, 600), owner: str(a.owner, 80), customer: cell.customer, workflow: cell.workflow, payer, callsLost: issue ? issue.callsLost : 0, amountLost: issue ? issue.amountLost || 0 : 0, flagged: !!issue });
-    });
-    actions.sort((a, b) => (b.amountLost || 0) - (a.amountLost || 0) || b.callsLost - a.callsLost); actions.forEach((a, i) => (a.priority = i + 1));
-    return { headline: str(p.headline, 400), answer: p.answer ? str(p.answer, 1500) : '', actions, tickets: R.issues.slice(0, 6).map(i => ticket(R, i)), notes: notes(R), improved: R.wins.map(w => C.issueTitle(w)), source: 'agent' };
-  }
-  async function runAgent(o) {
-    const R = o.result; const maxTurns = o.maxTurns || 8;
-    const client = o.client || makeClient(o.llm || { provider: 'anthropic', key: o.apiKey, base: (o.baseUrl || 'https://api.anthropic.com').replace(/\/$/, ''), model: o.model || 'claude-sonnet-5-5', label: 'anthropic' }, { fetchImpl: o.fetchImpl, sleep: o.sleep });
-    const first = (o.question ? 'Question from the product manager: ' + String(o.question).slice(0, 500) + '\n\nInvestigate with the tools, answer it, and still include the ranked actions.' : 'Review this export and give me the plan for this week.') + '\n\nStarting summary (verify details with the tools before you rely on them):\n' + JSON.stringify(runTool('get_summary', {}, R));
-    client.start(cfg.system, TOOLS, first);
-    const trace = []; let plan = null; const usage = { input: 0, output: 0 };
-    for (let turn = 0; turn < maxTurns && !plan; turn++) {
-      const r = await client.step(); usage.input += r.usage.input; usage.output += r.usage.output;
-      if (!r.calls.length) { client.nudge('Call submit_plan now with your findings.'); continue; }
-      const results = [];
-      for (const c of r.calls) {
-        if (c.name === 'submit_plan') { plan = c.input || {}; trace.push({ tool: 'submit_plan', note: 'Plan submitted' }); results.push({ id: c.id, content: 'Received.' }); continue; }
-        const out = runTool(c.name, c.input, R); trace.push({ tool: c.name, input: c.input || {}, note: describe(c.name, c.input || {}, out) });
-        results.push({ id: c.id, content: JSON.stringify(out).slice(0, 5000) });
-      }
-      client.addResults(results);
-    }
-    if (!plan) { const b = basePlan(R); b.note = 'The agent did not finish, so this is the rule-based plan.'; return { plan: b, trace, usage }; }
-    return { plan: clean(plan, R), trace, usage, model: client.label };
-  }
-  return { runAgent, basePlan, runTool, TOOLS, clean, headline, ticket };
-}
-module.exports = { make };
+function split(line, d) { return line.split(d).map(s => s.trim().replace(/^"|"$/g, '')); }
 
+function parse(csv) {
+  csv = String(csv || '').replace(/^﻿/, '');
+  if (!csv.trim()) return { error: 'That file is empty.' };
+  if (/^PK\u0003\u0004/.test(csv)) return { error: 'That looks like an Excel file. Save it as CSV first.' };
+  if (/^%PDF/.test(csv)) return { error: 'That looks like a PDF. Export the grid as CSV.' };
+  if (/\u0000/.test(csv.slice(0, 2000))) return { error: 'That looks like a binary file, not a CSV.' };
+  const lines = csv.split(/\r?\n/).filter(l => l.trim());
+  const head = lines[0]; let delim = ',', best = 0;
+  [',', '\t', ';', '|'].forEach(d => { const n = head.split(d).length; if (n > best) { best = n; delim = d; } });
+  const cols = split(head, delim).map(norm), col = {};
+  Object.keys(SYN).forEach(k => { const names = SYN[k].split(' '); const i = cols.findIndex(c => names.includes(c)); if (i >= 0) col[k] = i; });
+  const missing = ['x', 'y', 'design', 'scan'].filter(k => !(k in col));
+  if (missing.length) return { error: 'Missing ' + missing.map(k => ({ x: 'an x (easting) column', y: 'a y (northing) column', design: 'a design elevation column', scan: 'a scan elevation column' })[k]).join(', ') + '. Found: ' + split(head, delim).join(', ') + '.' };
+  const rows = []; let skipped = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const p = split(lines[i], delim), x = parseFloat(p[col.x]), y = parseFloat(p[col.y]), d = parseFloat(p[col.design]), s = parseFloat(p[col.scan]);
+    if (!isFinite(x) || !isFinite(y) || !isFinite(d)) { skipped++; continue; }
+    rows.push({ x, y, d, s: isFinite(s) ? s : NaN, lot: 'lot' in col ? (p[col.lot] || '') : '' });
+  }
+  if (!rows.length) return { error: 'No readable rows. Each row needs numeric x, y and design values.' };
+  const xs = [...new Set(rows.map(r => r.x))].sort((a, b) => a - b), ys = [...new Set(rows.map(r => r.y))].sort((a, b) => a - b);
+  const gap = a => { let m = Infinity; for (let i = 1; i < a.length; i++) m = Math.min(m, a[i] - a[i - 1]); return m; };
+  const sx = xs.length > 1 ? gap(xs) : 0, sy = ys.length > 1 ? gap(ys) : 0;
+  if (!(sx > 0) || !(sy > 0)) return { error: 'The points do not form a grid. Each row should be one cell of a regular grid, with at least two different x and y values.' };
+  if (Math.abs(sx - sy) > sx * 0.01) return { error: 'The grid spacing differs between x (' + sx + ') and y (' + sy + '). Use square cells.' };
+  const step = sx, nx = Math.round((xs[xs.length - 1] - xs[0]) / step) + 1, ny = Math.round((ys[ys.length - 1] - ys[0]) / step) + 1;
+  if (nx * ny > MAX_CELLS) return { error: 'That grid has ' + (nx * ny).toLocaleString('en-US') + ' cells. The limit is ' + MAX_CELLS.toLocaleString('en-US') + '. Use a coarser cell size.' };
+  const design = new Float32Array(nx * ny).fill(NaN), scan = new Float32Array(nx * ny).fill(NaN), lot = new Array(nx * ny).fill('');
+  rows.forEach(r => { const i = Math.round((r.x - xs[0]) / step), j = Math.round((r.y - ys[0]) / step), k = j * nx + i; design[k] = r.d; scan[k] = r.s; lot[k] = r.lot; });
+  return { nx, ny, step, x0: xs[0], y0: ys[0], design, scan, lot, hasLot: 'lot' in col && rows.some(r => r.lot), rows: rows.length, skipped };
+}
+
+// Lots come from the file's lot column, or the site is cut into equal blocks.
+function lotMap(g, blockCells) {
+  const bc = blockCells || 12, ids = new Array(g.nx * g.ny).fill(''), order = [], seen = new Set();
+  if (g.hasLot) { for (let k = 0; k < ids.length; k++) { const l = g.lot[k]; ids[k] = l; if (l && !seen.has(l)) { seen.add(l); order.push(l); } } }
+  else {
+    const cols = Math.ceil(g.nx / bc), rows = Math.ceil(g.ny / bc);
+    for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const id = String.fromCharCode(65 + Math.min(Math.floor(j / bc), 25)) + (Math.floor(i / bc) + 1); ids[j * g.nx + i] = id; }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) order.push(String.fromCharCode(65 + Math.min(r, 25)) + (c + 1));
+  }
+  return { ids, order };
+}
+
+const where = (g, b, i, j) => { // plain-words position of a cell inside a lot's box
+  const fx = (i - b.i0) / Math.max(b.i1 - b.i0, 1), fy = (j - b.j0) / Math.max(b.j1 - b.j0, 1);
+  const ns = fy < 0.34 ? 'south' : fy > 0.66 ? 'north' : '', ew = fx < 0.34 ? 'west' : fx > 0.66 ? 'east' : '';
+  return (ns + (ns && ew ? '-' : '') + ew) || 'middle';
 };
-__src["domain"]=function(module,require){'use strict';
-// Everything specific to this tool lives here: the words, the outcome rules, the playbook and the extra checks.
-const { make } = require('./engine'); const { make: makeAgent } = require('./agentkit');
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const cfg = {
-  id: 'pace-watch', product: 'Pace watch',
-  unit: ['lot check', 'lot checks'], cap,
-  dim: { customer: ['project', 'projects'], workflow: ['phase', 'phases'], sub: ['zone', 'zones'] },
-  all: { customer: 'All projects', workflow: 'All phases' },
-  syn: {
-    call_id: 'checkid scanid recordid lotcheckid',
-    ts: 'scandate date scanned flightdate capturedate flown datetime timestamp',
-    customer: 'project community development site job subdivision customer',
-    workflow: 'phase workphase stage activity task scope',
-    payer: 'zone area block section sector',
-    unit: 'lot lotnumber lotid parcel unit',
-    outcome: 'status result progress pacestatus planstatus outcome',
-    reason: 'reason delayreason cause note comment driver',
-  },
-  need: { ts: 'a date column (the date of the scan)', outcome: 'a status column (on plan, behind plan, needs review)' },
-  outcomes: [
-    ['noanswer', /not captured|obstruct|cloud|not scanned|no data|pending|no flight/],
-    ['failed', /behind|late\b|stalled|overdue|slipp|delayed/],
-    ['handoff', /review|out of|rework|check needed/],
-    ['completed', /on plan|ahead|on track|on schedule|complete|within|met/],
-  ],
-  labels: { completed: 'On plan', handoff: 'Needs review', failed: 'Behind plan', noanswer: 'Not captured', other: 'Other' },
-  rate: { name: 'on-plan rate', verb: 'on plan', badVerb: 'were behind plan or needed review' },
-  minReached: 25,
-  playbook: [
-    [/rain|weather|wet|saturat|mud|storm|snow/, 'Look at the forecast and the last two scans for standing water. Re-sequence crews onto dry zones and update the lot readiness dates with the superintendent.'],
-    [/crew|not on site|no activity|labor|subcontract|idle|no equipment/, 'Call the contractor foreman today to confirm crews and equipment for these zones, and ask for a recovery plan with dates.'],
-    [/elevation|grade|tolerance|cut and fill|balance|compaction|slope/, 'Compare the latest scan with the design surface for these lots. Send the out-of-tolerance areas to the grading foreman before the next scan.'],
-    [/stockpile|spoil|haul|excess|material|delivery/, 'Confirm who owns the haul-off or delivery for these zones and schedule it before the next scan.'],
-    [/trench|utility|pipe|storm drain|sewer|inspection|backfill/, 'Check the utility inspection status and the backfill schedule with the project engineer.'],
-  ],
-  playbookDefault: 'Compare the last two scans for these lots, write down the pattern, and ask the superintendent what changed on site.',
-  owner: r => { const s = String(r || '').toLowerCase(); if (/elevation|grade|tolerance|cut and fill|balance|compaction|slope|trench|utility|inspection/.test(s)) return 'Project engineer'; if (/rain|weather|crew|labor|stockpile|haul|material|delivery/.test(s)) return 'Site superintendent'; return 'Project manager'; },
-  noteTitle: 'project pace summary', noteSubject: c => 'Weekly site pace for ' + c,
-  system: `You help a project manager at a homebuilder or land developer who gets drone scans of construction sites and compares each lot with the plan. A product manager has loaded an export of lot checks from those scans (on plan, behind plan, needs review, not captured). Work out which phase of work in which zone of which project fell behind plan this week, why, and what to do first.
+
+function analyze(g, opt) {
+  opt = opt || {}; const tol = opt.tol == null ? 0.1 : +opt.tol, ready = opt.ready == null ? 0.9 : +opt.ready;
+  const n = g.nx * g.ny, A = g.step * g.step, diff = new Float32Array(n), lm = lotMap(g, opt.block);
+  const T = { cutCY: 0, fillCY: 0, cells: 0, scanned: 0, inTol: 0 }, L = new Map();
+  lm.order.forEach(id => L.set(id, { id, cells: 0, scanned: 0, inTol: 0, cut: 0, fill: 0, sum: 0, hi: null, lo: null, b: { i0: 1e9, i1: -1, j0: 1e9, j1: -1 } }));
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
+    const k = j * g.nx + i, d = g.design[k], s = g.scan[k], id = lm.ids[k]; const l = id ? L.get(id) : null;
+    if (!isFinite(d)) { diff[k] = NaN; continue; }
+    if (l) { l.cells++; const b = l.b; if (i < b.i0) b.i0 = i; if (i > b.i1) b.i1 = i; if (j < b.j0) b.j0 = j; if (j > b.j1) b.j1 = j; }
+    T.cells++;
+    if (!isFinite(s)) { diff[k] = NaN; continue; }
+    const df = s - d; diff[k] = df; T.scanned++; if (l) { l.scanned++; l.sum += df; }
+    const ok = Math.abs(df) <= tol; if (ok) T.inTol++; if (l && ok) l.inTol++;
+    if (!ok) { const v = Math.abs(df) * A / CY; if (df > 0) { T.cutCY += v; if (l) l.cut += v; } else { T.fillCY += v; if (l) l.fill += v; } }
+    if (l) { if (df > 0 && (!l.hi || df > l.hi.d)) l.hi = { d: df, i, j }; if (df < 0 && (!l.lo || df < l.lo.d)) l.lo = { d: df, i, j }; }
+  }
+  const lots = [...L.values()].map(l => {
+    const within = l.scanned ? l.inTol / l.scanned : 0, cov = l.cells ? l.scanned / l.cells : 0, move = l.cut + l.fill;
+    let status, action;
+    if (cov < 0.8) { status = 'Not scanned'; action = 'Fly this lot again. About ' + Math.round((1 - cov) * 100) + '% of it has no scan.'; }
+    else if (within >= ready) { status = 'Ready'; action = 'Within tolerance. Ready for the next inspection.'; }
+    else if (move < 25) { status = 'Fine grade'; action = 'Close. Only about ' + Math.round(move) + ' CY is outside tolerance, so a fine-grade pass should do it.'; }
+    else if (Math.max(l.hi ? l.hi.d : 0, l.lo ? -l.lo.d : 0) <= 0.3) { status = 'Fine grade'; const bs = l.scanned ? l.sum / l.scanned : 0; action = 'No spot is more than 0.3 ft off' + (Math.abs(bs) > tol ? ', but the lot sits about ' + Math.abs(bs).toFixed(2) + ' ft ' + (bs > 0 ? 'high' : 'low') : '') + '. A fine-grade pass should bring it to grade (about ' + Math.round(move) + ' CY).'; }
+    else if (l.cut > l.fill * 1.5) { status = 'Cut'; action = 'Cut the high spot' + (l.hi ? ' in the ' + where(g, l.b, l.hi.i, l.hi.j) : '') + ', about ' + Math.round(l.cut) + ' CY.'; }
+    else if (l.fill > l.cut * 1.5) { status = 'Fill'; action = 'Fill the low area' + (l.lo ? ' in the ' + where(g, l.b, l.lo.i, l.lo.j) : '') + ', about ' + Math.round(l.fill) + ' CY.'; }
+    else { status = 'Cut and fill'; action = 'Cut about ' + Math.round(l.cut) + ' CY and fill about ' + Math.round(l.fill) + ' CY.'; }
+    const px = (c) => c ? { ft: Math.round(g.x0 + c.i * g.step), nft: Math.round(g.y0 + c.j * g.step), d: Math.round(c.d * 100) / 100, where: where(g, l.b, c.i, c.j) } : null;
+    return { id: l.id, status, action, cells: l.cells, within, coverage: cov, cutCY: l.cut, fillCY: l.fill, moveCY: move, bias: l.scanned ? l.sum / l.scanned : 0, high: px(l.hi), low: px(l.lo), box: l.b };
+  });
+  return { nx: g.nx, ny: g.ny, step: g.step, x0: g.x0, y0: g.y0, tol, ready, diff, lotIds: lm.ids, lots, hasLot: g.hasLot, totals: { cutCY: T.cutCY, fillCY: T.fillCY, netCY: T.cutCY - T.fillCY, cells: T.cells, scanned: T.scanned, withinPct: T.scanned ? T.inTol / T.scanned : 0, coverage: T.cells ? T.scanned / T.cells : 0, readyLots: lots.filter(l => l.status === 'Ready').length, lots: lots.length } };
+}
+
+// Elevations along one row of the grid, for the section chart.
+function section(g, R, j) {
+  j = Math.max(0, Math.min(g.ny - 1, j | 0)); const out = [];
+  for (let i = 0; i < g.nx; i++) { const k = j * g.nx + i; out.push({ ft: g.x0 + i * g.step, d: g.design[k], s: g.scan[k] }); }
+  return { northing: g.y0 + j * g.step, pts: out };
+}
+
+// A made-up site with planted problems, so the tool has something true to show. Deterministic.
+function sampleCSV() {
+  let seed = 4242; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const NX = 96, NY = 64, S = 10, LW = 14, LH = 12, rows = ['x,y,design,scan,lot'];
+  const lotAt = (i, j) => { for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const i0 = 1 + 16 * c, j0 = 2 + 16 * r; if (i >= i0 && i < i0 + LW && j >= j0 && j < j0 + LH) return { id: String.fromCharCode(65 + r) + (c + 1), i0, j0, r, c }; } return null; };
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const xf = i * S, yf = j * S, lot = lotAt(i, j);
+    let design = 210 - 0.01 * xf - 0.006 * yf - (lot ? 0 : 0.5);
+    let dev = gauss() * 0.03;
+    if (lot) {
+      const lx = i - lot.i0, ly = j - lot.j0;
+      if (lot.id === 'A2') dev += 1.1 * Math.exp(-(((lx - 7) ** 2) + ((ly - 5) ** 2)) / (2 * 3 * 3));      // stockpile left on the pad
+      if (lot.id === 'B4' && lx >= 7 && ly >= 6) dev -= 0.6;                                              // over-cut corner
+      if (lot.id === 'C3') dev += 0.18;                                                                    // whole lot a little high
+      if (lot.id === 'D5' && Math.abs(ly - 6) <= 1) dev -= 1.4;                                            // open utility trench
+      if (lot.id === 'C1' && lx < 7) dev += 0.13;                                                          // half the lot slightly high
+      if (lot.id === 'A6' && ly < 7) dev = NaN;                                                            // shadow, no scan
+    }
+    if (!lot && Math.abs(j - (2 + 16 * 3 + 6)) <= 1 && i >= 80) dev -= 1.4;                                // the trench runs on through the road
+    const scan = isFinite(dev) ? design + dev : NaN;
+    rows.push([xf, yf, design.toFixed(2), isFinite(scan) ? scan.toFixed(2) : '', lot ? lot.id : ''].join(','));
+  }
+  return rows.join('\n') + '\n';
+}
+module.exports = { parse, analyze, section, sampleCSV, lotMap, MAX_CELLS, CY };
+
+;return module.exports})();
+const AGENT=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return{makeClient:function(){throw new Error("no model in the browser")}}};'use strict';
+// The agent: reads the grade analysis through tools, decides what the crew should do first, and explains why.
+// The model only chooses the order and writes the "why". Lot names, quantities, the headline and the message
+// to the superintendent are written by this file from the numbers, so the model cannot invent them.
+const { makeClient } = require('./llm');
+const r0 = n => Math.round(n), r2 = n => Math.round(n * 100) / 100;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const lotView = l => ({ lot: l.id, status: l.status, percent_within_tolerance: r0(l.within * 100), coverage_percent: r0(l.coverage * 100), cut_cy: r0(l.cutCY), fill_cy: r0(l.fillCY), mean_offset_ft: r2(l.bias), high_spot: l.high, low_spot: l.low, suggested_action: l.action });
+
+const TOOLS = [
+  { name: 'site_summary', description: 'Totals for the whole site: lots ready, cut and fill beyond tolerance in cubic yards, scan coverage, and the tolerance in use.', input_schema: { type: 'object', properties: {} } },
+  { name: 'list_lots', description: 'List lots with their status. Optionally filter by status: Ready, Fine grade, Cut, Fill, Cut and fill, Not scanned.', input_schema: { type: 'object', properties: { status: { type: 'string' } } } },
+  { name: 'get_lot', description: 'Details for one lot: percent within tolerance, cut and fill, where the highest and lowest spots are, and the suggested action.', input_schema: { type: 'object', properties: { lot: { type: 'string' } }, required: ['lot'] } },
+  { name: 'submit_plan', description: 'Submit the plan once. "order" is the lots to work on, first job first, each with a short reason. Only lots that are not ready. Put a direct answer to the question, if one was asked, in "answer".', input_schema: { type: 'object', properties: { order: { type: 'array', items: { type: 'object', properties: { lot: { type: 'string' }, why: { type: 'string' } }, required: ['lot', 'why'] } }, answer: { type: 'string' } }, required: ['order'] } },
+];
+const SYSTEM = `You help a site superintendent at a homebuilder or land developer decide what the grading crew should do first. You have a comparison of the design surface with the latest drone scan, lot by lot. Use the tools to look at the lots before you decide.
 
 Rules:
-- Use the tools to check facts before you state them. Never invent projects, phases, zones, lots, rates or counts.
-- Say what changed (before and after on-plan rates, lot checks affected) and the most likely cause from the reasons. If the data does not show a cause, say so. Do not guess at causes the reasons do not support.
-- Rank actions by the number of lot checks affected, biggest first. Name an owner: the site superintendent, the project engineer or the project manager.
-- Tickets and project notes are generated from the data, so do not write them.
-- Plain language, no jargon beyond normal grading and utilities terms, no exclamation marks.
-- Finish by calling submit_plan once. If the user asked a question, put the direct answer in "answer".`,
-  // Zones that stopped appearing in scans for 14 days or more while other zones of the same project kept being scanned.
-  extras: (R, h) => {
-    const proj = new Map(), zones = new Map();
-    R.calls.forEach(c => { if (!c.payer) return; if (!(proj.get(c.customer) >= c.day)) proj.set(c.customer, c.day); const k = c.customer + '\u0001' + c.payer; const o = zones.get(k) || { customer: c.customer, zone: c.payer, last: 0, n: 0 }; o.n++; if (c.day > o.last) o.last = c.day; zones.set(k, o); });
-    return [...zones.values()].filter(o => o.n >= 10 && proj.get(o.customer) - o.last >= 14 * h.DAY).sort((a, b) => a.last - b.last).slice(0, 5).map(o => {
-      const days = Math.round((proj.get(o.customer) - o.last) / h.DAY);
-      return { customer: o.customer, workflow: '', big: days + ' days', head: o.zone + ': not scanned for ' + days + ' days', where: o.customer, sub: 'The last scan covering this zone was on ' + h.dayStr(o.last) + '. The rest of the project was scanned on ' + h.dayStr(proj.get(o.customer)) + '.', next: 'Check that the flight plan still covers this zone, or that the work there really has stopped.' };
-    });
-  },
-  ui: {
-    tag: 'A weekly view of drone scans against the plan',
-    h1: 'Which zones are falling behind plan, and why',
-    lede: 'Upload an export of lot checks from your drone scans. You get the phases and zones where the on-plan rate fell, the reason that grew, a ticket for the project team and a note for each project, plus any zone that stopped being scanned.',
-    sampleBtn: 'Try the sample: 3 projects, 3 phases each',
-    demoCap: 'Every square is one lot check in a scan. This is invented data for one zone of rough grading over 28 days. When crews stopped showing up, the red squares appeared.',
-    needs: [['date', 'Required. The date of the scan: 2026-12-08 or 12/08/2026.'], ['status', 'Required. On plan, behind plan, needs review, not captured and similar words are understood.'], ['project', 'The community or site.'], ['phase', 'Rough grading, utilities, fine grading and so on.'], ['zone', 'Block, section or area. Needed to find a problem in one place, and to spot a zone that stopped being scanned.'], ['reason and lot', 'Why a lot is behind, and the lot number. Needed to say why.']],
-    demoFlag: 'Crews stop showing up',
-    tapeTitle: 'The scan tape', tapeSub: 'Each square is one lot check. Pick a finding or any project and phase to see how it went scan by scan. The shaded days are this week.',
-    gridTitle: 'Every project and phase', qExample: 'Optional question, for example: is Larkspur Meadows behind in every zone?',
-    c_paper: '#F6F6F1', c_ink: '#1A2118', c_done: '#3B6E47', c_hand: '#C28F2C', c_fail: '#B4452E', c_failbg: '#F9ECE6', c_goodbg: '#E7F0E8',
-    colors: { completed: '#3B6E47', handoff: '#C28F2C', failed: '#B4452E', noanswer: '#D5D8D0', other: '#B9BDB2' }, band: '#E7F0E8',
-    legend: { completed: 'On plan', handoff: 'Needs review', failed: 'Behind plan', noanswer: 'Not captured' },
-    verb: 'on plan', verbcap: 'On plan', bad: 'behind plan or needing review', u1: 'lot check', u2: 'lot checks', u2cap: 'Lot checks',
-    t1: 'Lot checks this week', t2: 'On plan', t3: 'Needs review', custCap: 'Project', wfCap: 'Phase', subCap: 'Zone',
-    whyHead: 'Why lots are behind plan',
-    method: 'The on-plan rate is lot checks on plan divided by lot checks that were captured. Lots that were not captured are left out. A segment is flagged only when both periods have at least 25 captured lot checks, the drop is 10 points or more, and it is statistically clear.',
-    extrasTitle: 'Zones that stopped being scanned', extrasSub: 'Zones with no scan for 14 days or more, while other zones of the same project were scanned.',
-    file: 'pace-watch', sample: 'sample-scans.csv',
-  },
-};
-const E = make(cfg); const A = makeAgent(cfg, E);
-module.exports = { cfg, E, A };
+- Check lots with the tools before you name them. Never invent lots, quantities or locations.
+- Put the lots in the order the crew should work them. Consider material to move, how close a lot is to ready, and whether one lot's fill can come from another lot's cut.
+- For each lot give one short reason in plain words. Do not write numbers in the reason; the numbers are added for you.
+- Skip lots that are ready. Do not suggest changing the tolerance.
+- Plain language, no exclamation marks. Finish by calling submit_plan once.`;
 
-};
-function __req(n){const k=n.replace(/^.*\//,"").replace(/\.js$/,"");if(k==="llm")return{makeClient:function(){throw new Error("no model in the browser")}};if(!__mods[k]){const m={exports:{}};__mods[k]=m;__src[k](m,__req)}return __mods[k].exports}
-const __D=__req("domain");const CallKit=__D.E;const AgentKit=__D.A;
-const UI={"tag":"A weekly view of drone scans against the plan","h1":"Which zones are falling behind plan, and why","lede":"Upload an export of lot checks from your drone scans. You get the phases and zones where the on-plan rate fell, the reason that grew, a ticket for the project team and a note for each project, plus any zone that stopped being scanned.","sampleBtn":"Try the sample: 3 projects, 3 phases each","demoCap":"Every square is one lot check in a scan. This is invented data for one zone of rough grading over 28 days. When crews stopped showing up, the red squares appeared.","needs":[["date","Required. The date of the scan: 2026-12-08 or 12/08/2026."],["status","Required. On plan, behind plan, needs review, not captured and similar words are understood."],["project","The community or site."],["phase","Rough grading, utilities, fine grading and so on."],["zone","Block, section or area. Needed to find a problem in one place, and to spot a zone that stopped being scanned."],["reason and lot","Why a lot is behind, and the lot number. Needed to say why."]],"demoFlag":"Crews stop showing up","tapeTitle":"The scan tape","tapeSub":"Each square is one lot check. Pick a finding or any project and phase to see how it went scan by scan. The shaded days are this week.","gridTitle":"Every project and phase","qExample":"Optional question, for example: is Larkspur Meadows behind in every zone?","c_paper":"#F6F6F1","c_ink":"#1A2118","c_done":"#3B6E47","c_hand":"#C28F2C","c_fail":"#B4452E","c_failbg":"#F9ECE6","c_goodbg":"#E7F0E8","colors":{"completed":"#3B6E47","handoff":"#C28F2C","failed":"#B4452E","noanswer":"#D5D8D0","other":"#B9BDB2"},"band":"#E7F0E8","legend":{"completed":"On plan","handoff":"Needs review","failed":"Behind plan","noanswer":"Not captured"},"verb":"on plan","verbcap":"On plan","bad":"behind plan or needing review","u1":"lot check","u2":"lot checks","u2cap":"Lot checks","t1":"Lot checks this week","t2":"On plan","t3":"Needs review","custCap":"Project","wfCap":"Phase","subCap":"Zone","whyHead":"Why lots are behind plan","method":"The on-plan rate is lot checks on plan divided by lot checks that were captured. Lots that were not captured are left out. A segment is flagged only when both periods have at least 25 captured lot checks, the drop is 10 points or more, and it is statistically clear.","extrasTitle":"Zones that stopped being scanned","extrasSub":"Zones with no scan for 14 days or more, while other zones of the same project were scanned.","file":"pace-watch","sample":"sample-scans.csv","title":"Pace watch"};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=x=>x==null?'n/a':Math.round(x*100)+'%';
-const COL=UI.colors;
-const ORDER=['completed','handoff','failed','other','noanswer'];
-let R=null,TEXT='',PLAN=null,SEL=0,agentCfg={enabled:false,needsCode:false,static:true};
-function apiBase(){let b=(window.APP_CONFIG&&APP_CONFIG.apiBase)||'';const q=new URLSearchParams(location.search).get('api');try{if(q){localStorage.setItem('apiBase',q)}if(!b)b=localStorage.getItem('apiBase')||''}catch(e){if(q)b=q}return (q||b).replace(/\/$/,'')}
-let API=apiBase();
-function showErr(m){const e=$('err');e.textContent=m;e.style.display='block'}
-async function run(text){
-  $('err').style.display='none';const r=CallKit.analyze(text,{});
-  if(r.error){showErr(r.error);return}
-  R=r;TEXT=text;PLAN=AgentKit.basePlan(R);SEL=R.issues.length?1:0;draw();$('start').style.display='none';$('res').style.display='block';window.scrollTo(0,0);
+function runTool(name, input, R) {
+  input = input || {};
+  if (name === 'site_summary') { const t = R.totals; return { tolerance_ft: R.tol, ready_threshold_percent: r0(R.ready * 100), lots: t.lots, lots_ready: t.readyLots, cut_cy_beyond_tolerance: r0(t.cutCY), fill_cy_beyond_tolerance: r0(t.fillCY), net_cy_to_export: r0(t.netCY), scan_coverage_percent: r0(t.coverage * 100), cells_within_tolerance_percent: r0(t.withinPct * 100), grid_step_ft: R.step }; }
+  if (name === 'list_lots') { const s = String(input.status || '').toLowerCase(); return { lots: R.lots.filter(l => !s || l.status.toLowerCase() === s).map(l => ({ lot: l.id, status: l.status, within_percent: r0(l.within * 100), move_cy: r0(l.moveCY) })) }; }
+  if (name === 'get_lot') { const l = R.lots.find(x => x.id.toLowerCase() === String(input.lot || '').toLowerCase()); return l ? lotView(l) : { error: 'No lot with that name. Use list_lots to see the names.' }; }
+  return { error: 'Unknown tool.' };
 }
-$('sample').onclick=async()=>{try{const r=await fetch('samples/'+UI.sample);if(!r.ok)throw 0;run(await r.text())}catch(e){showErr('The sample could not be loaded. Upload a file instead.')}};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(run);e.target.value=''};
-const dz=$('drop');['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(run)});
-$('again').onclick=()=>{R=null;$('res').style.display='none';$('start').style.display='block';$('planout').innerHTML='';$('steps').innerHTML='';window.scrollTo(0,0)};
+const describe = (name, input, out) => name === 'site_summary' ? 'Read the site totals' : name === 'list_lots' ? 'Listed ' + ((out.lots || []).length) + ' lots' + (input.status ? ' marked ' + input.status : '') : name === 'get_lot' ? (out.error ? 'Looked for a lot that does not exist' : 'Looked at lot ' + out.lot) : name;
 
-/* ---- the call tape: one square per call, one column per day ---- */
-function tape(calls,o){
-  o=o||{};const DAY=864e5,end=o.end,days=28,start=end-27*DAY,W=1056,L=0,top=8,bot=26,pw=W-L;
-  const by=[];for(let i=0;i<days;i++)by.push({completed:0,handoff:0,failed:0,other:0,noanswer:0,n:0});
-  calls.forEach(c=>{const i=Math.round((c.day-start)/DAY);if(i>=0&&i<days){by[i][c.outcome]++;by[i].n++}});
-  const maxN=Math.max.apply(null,by.map(d=>d.n).concat([1])),colw=pw/days;let g='',H;
-  const bandX=colw*21;
-  if(maxN>60){ // too many calls for squares: proportional columns
-    H=230;const ph=H-top-bot;g+='<rect x="'+bandX+'" y="0" width="'+(pw-bandX)+'" height="'+(H-bot+4)+'" fill="'+UI.band+'"/>';
-    by.forEach((d,i)=>{let y=top+ph;if(!d.n)return;ORDER.forEach(k=>{const h=ph*d[k]/d.n;if(h<=0)return;y-=h;g+='<rect x="'+(i*colw+3)+'" y="'+y.toFixed(1)+'" width="'+(colw-6)+'" height="'+Math.max(h-1,.5).toFixed(1)+'" fill="'+COL[k]+'"/>'})});
-  }else{
-    let c=1,s,rows;for(c=1;c<=5;c++){s=Math.floor((colw-6)/c)-2;rows=Math.ceil(maxN/c);if(rows*(s+2)<=200&&s>=5)break}
-    s=Math.max(Math.min(Math.floor((colw-6)/c)-2,Math.floor(200/rows)-2),4);const ph=rows*(s+2);H=ph+top+bot;
-    g+='<rect x="'+bandX+'" y="0" width="'+(pw-bandX)+'" height="'+(H-bot+4)+'" fill="'+UI.band+'"/>';
-    const gw=c*(s+2)-2;
-    by.forEach((d,i)=>{let k=0;const x0=i*colw+(colw-gw)/2;ORDER.forEach(key=>{for(let j=0;j<d[key];j++){const cx=k%c,ry=Math.floor(k/c);g+='<rect x="'+(x0+cx*(s+2)).toFixed(1)+'" y="'+(top+ph-(ry+1)*(s+2)+2).toFixed(1)+'" width="'+s+'" height="'+s+'" rx="1.5" fill="'+COL[key]+'"/>';k++}})});
+const facts = l => (l.status === 'Not scanned' ? 'Scan covers ' + r0(l.coverage * 100) + '% of the lot' : r0(l.within * 100) + '% within tolerance') + (l.cutCY >= 1 ? ', ' + fmt(l.cutCY) + ' CY to cut' : '') + (l.fillCY >= 1 ? ', ' + fmt(l.fillCY) + ' CY to fill' : '');
+function headline(R) {
+  const t = R.totals, open = R.lots.filter(l => l.status !== 'Ready'); if (!open.length) return 'All ' + t.lots + ' lots are within tolerance. Nothing to do this week.';
+  return t.readyLots + ' of ' + t.lots + ' lots are ready. ' + open.length + ' need work: ' + fmt(t.cutCY) + ' CY to cut and ' + fmt(t.fillCY) + ' CY to fill beyond tolerance (' + (t.netCY >= 0 ? fmt(t.netCY) + ' CY net to export' : fmt(-t.netCY) + ' CY net to import') + ').';
+}
+function message(R, moves) {
+  let m = 'Crew plan from the latest scan (tolerance ±' + R.tol.toFixed(2) + ' ft):\n';
+  moves.forEach((x, i) => (m += (i + 1) + '. Lot ' + x.lot + ': ' + x.action + ' (' + x.facts + ')\n'));
+  m += '\n' + headline(R); return m;
+}
+function build(R, order, answer, source) {
+  const seen = new Set(), moves = [];
+  (order || []).forEach(o => { const l = R.lots.find(x => x.id === String(o && o.lot || '')); if (!l || l.status === 'Ready' || seen.has(l.id)) return; seen.add(l.id); moves.push({ lot: l.id, status: l.status, action: l.action, facts: facts(l), why: String((o && o.why) || '').replace(/[0-9]/g, '').replace(/\s{2,}/g, ' ').slice(0, 220).trim() }); });
+  R.lots.filter(l => l.status !== 'Ready' && !seen.has(l.id)).sort((a, b) => b.moveCY - a.moveCY).forEach(l => moves.push({ lot: l.id, status: l.status, action: l.action, facts: facts(l), why: '' }));
+  const top = moves.slice(0, 8);
+  return { source, headline: headline(R), moves: top, message: message(R, top), answer: String(answer || '').slice(0, 600) };
+}
+// Rule-based plan: scanned lots with the most material to move first, lots that need a new flight last.
+function basePlan(R) {
+  const open = R.lots.filter(l => l.status !== 'Ready'), rank = l => l.status === 'Not scanned' ? -1 : l.moveCY;
+  const order = open.sort((a, b) => rank(b) - rank(a)).map(l => ({ lot: l.id, why: '' }));
+  const p = build(R, order, '', 'rules'); return p;
+}
+async function runAgent(o) {
+  const R = o.result, client = o.client || makeClient(o.llm, { fetchImpl: o.fetchImpl, sleep: o.sleep }), maxTurns = o.maxTurns || 8;
+  client.start(SYSTEM, TOOLS, (o.question ? 'Question from the superintendent: ' + String(o.question).slice(0, 500) + '\n\nInvestigate with the tools, answer it, and still submit the ordered plan.' : 'Review the scan and tell me what the crew should do first this week.') + '\n\nThe site has ' + R.totals.lots + ' lots.');
+  const trace = [], usage = { input: 0, output: 0 }; let sub = null;
+  for (let t = 0; t < maxTurns && !sub; t++) {
+    const r = await client.step(); usage.input += r.usage.input; usage.output += r.usage.output;
+    if (!r.calls.length) { client.nudge('Call submit_plan now.'); continue; }
+    const results = [];
+    for (const c of r.calls) {
+      if (c.name === 'submit_plan') { sub = c.input || {}; trace.push({ tool: 'submit_plan', note: 'Plan submitted' }); results.push({ id: c.id, content: 'Received.' }); continue; }
+      const out = runTool(c.name, c.input, R); trace.push({ tool: c.name, input: c.input || {}, note: describe(c.name, c.input || {}, out) });
+      results.push({ id: c.id, content: JSON.stringify(out).slice(0, 5000) });
+    }
+    client.addResults(results);
   }
-  [0,7,14,21,27].forEach(i=>{const dt=new Date(start+i*DAY).toISOString().slice(5,10).replace('-','/');g+='<text x="'+(i*colw+colw/2)+'" y="'+(H-8)+'" text-anchor="'+(i===0?'start':i===27?'end':'middle')+'"'+(i===0?' dx="-'+(colw/2-1)+'"':'')+(i===27?' dx="'+(colw/2-1)+'"':'')+'>'+dt+'</text>'});
-  g+='<text x="'+(bandX+4)+'" y="'+(H-bot+18)+'" style="fill:'+UI.colors.completed+';font-weight:600"></text>';
-  return {svg:'<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="One square per record, by day">'+g+'</svg>',tot:by.reduce((a,d)=>{ORDER.forEach(k=>a[k]+=d[k]);return a},{completed:0,handoff:0,failed:0,other:0,noanswer:0})};
+  if (!sub) { const b = basePlan(R); b.note = 'The agent did not finish, so this is the rule-based plan.'; return { plan: b, trace, usage }; }
+  return { plan: build(R, sub.order, sub.answer, 'agent'), trace, usage, model: client.label };
 }
-function legend(t){const L=UI.legend;return ['completed','handoff','failed','noanswer'].map(k=>'<span><i style="background:'+COL[k]+'"></i>'+L[k]+' <span class="num">'+t[k]+'</span></span>').join('')}
-function demoTape(){ // illustration only: invented records for one segment; the shape differs per tool
-  let h=7;for(const ch of String(UI.file||'x'))h=(h*31+ch.charCodeAt(0))>>>0;let s=h||11;const r=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
-  const end=Date.UTC(2026,11,8),DAY=864e5,calls=[],onset=22+Math.floor(r()*4),base=.82+r()*.08,after=.34+r()*.16,vol=8+Math.floor(r()*5);
-  for(let d=0;d<28;d++){const wk=[0,6].includes(new Date(end-(27-d)*DAY).getUTCDay());const n=Math.round((wk?3:vol)*(.85+r()*.3));for(let i=0;i<n;i++){const bad=d>=onset;const u=r();const o=u<.05?'noanswer':r()<(bad?after:base)?'completed':(r()<(bad?.8:.5)?'failed':'handoff');calls.push({day:end-(27-d)*DAY,outcome:o})}}
-  let svg=tape(calls,{end}).svg;
-  if(UI.demoFlag){const m=/viewBox="0 0 (\d+) (\d+)"/.exec(svg),W=+m[1],H=+m[2],x=W/28*onset+(W/28)/2,dt=new Date(end-(27-onset)*DAY).toISOString().slice(5,10).replace('-','/');
-    svg=svg.replace(m[0],'viewBox="0 0 '+W+' '+(H+34)+'"').replace('</svg>','<line x1="'+x+'" y1="'+(H-24)+'" x2="'+x+'" y2="'+(H+6)+'" stroke="'+UI.colors.failed+'" stroke-width="1.5"/><text x="'+x+'" y="'+(H+26)+'" text-anchor="'+(x>W-300?'end':'start')+'" style="fill:'+UI.colors.failed+';font-weight:600;font-size:15px">'+dt+': '+UI.demoFlag.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text></svg>');}
-  $('demotape').innerHTML=svg;
-}
+module.exports = { TOOLS, SYSTEM, runTool, basePlan, build, runAgent, headline };
 
+;return module.exports})();
 
-function segs(){const o=[{t:'All '+UI.u2,f:()=>true}];R.issues.forEach(i=>o.push({t:(i.payer?i.payer+' · ':'')+i.workflow+' · '+i.customer,cls:'bad',f:c=>c.customer===i.customer&&c.workflow===i.workflow&&(!i.payer||c.payer===i.payer),i}));R.wins.forEach(i=>o.push({t:(i.payer?i.payer+' · ':'')+i.workflow+' · '+i.customer,cls:'good',f:c=>c.customer===i.customer&&c.workflow===i.workflow&&(!i.payer||c.payer===i.payer),i}));return o}
-let OTHER=[];
-function drawTape(){
-  const S=segs();const chips=S.map((x,i)=>'<button class="chip '+(x.cls||'')+'" aria-pressed="'+(i===SEL)+'" data-s="'+i+'">'+esc(i===0?x.t:x.t.split(' · ').slice(0,2).join(' · '))+'</button>').join('');
-  OTHER=R.cells.slice().sort((a,b)=>b.calls-a.calls).map(c=>({t:c.customer+' · '+c.workflow,f:k=>k.customer===c.customer&&k.workflow===c.workflow}));
-  $('chips').innerHTML=chips+'<select id="segsel" aria-label="Any segment"><option value="">Any segment</option>'+OTHER.map((o,i)=>'<option value="'+i+'">'+esc(o.t)+'</option>').join('')+'</select>';
-  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{SEL=+b.dataset.s;drawTape()});
-  $('segsel').onchange=e=>{if(e.target.value==='')return;SEL=-1-(+e.target.value);drawTape();$('segsel').value=String(-1-SEL)};
-  const cur=SEL>=0?S[SEL]:OTHER[-1-SEL];if(SEL<0)$('segsel').value=String(-1-SEL);
-  const end=Date.parse(R.asOf+'T00:00:00Z');const cs=R.calls.filter(cur.f);const t=tape(cs,{end});
-  $('chart').innerHTML=t.svg;$('legend').innerHTML=legend(t.tot);
-  $('tapetitle').textContent=cur.t;const i=cur.i;
-  $('tapesub').textContent=i?pct(i.rateBase)+' '+UI.verb+' before, '+pct(i.rateRecent)+' this week':(cs.length.toLocaleString()+' '+UI.u2+' in 28 days');
+const $=id=>document.getElementById(id);
+let g=null,R=null,sel=null,row=0,csvText='',srcLabel='',tol=.10,ready=.9,api='';
+const fmt=n=>Math.round(n).toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SIGN=d=>d>0?'+':d<0?'−':'';
+function load(csv,label){const p=GRADE.parse(csv);if(p.error){const e=$('err');e.textContent=p.error;e.style.display='block';return}$('err').style.display='none';g=p;csvText=csv;srcLabel=label;sel=null;row=Math.floor(g.ny/2);$('planout').style.display='none';$('steps').innerHTML='';$('amsg').className='msg';recompute()}
+function recompute(){R=GRADE.analyze(g,{tol,ready});if(!sel||!R.lots.find(l=>l.id===sel)){sel=(R.lots.filter(l=>l.status!=='Ready').sort((a,b)=>b.moveCY-a.moveCY)[0]||R.lots[0]||{}).id||null;const l=R.lots.find(x=>x.id===sel);if(l&&l.box.i1>=0){row=Math.round((l.high&&l.status==='Cut'?l.high.nft-R.y0:l.low&&l.status==='Fill'?l.low.nft-R.y0:(l.box.j0+l.box.j1)/2*R.step)/R.step)}}$('tolv').textContent='±'+tol.toFixed(2)+' ft';$('rdyv').textContent=Math.round(ready*100)+'% of cells';render()}
+function render(){
+  const t=R.totals;
+  $('sheet').innerHTML='<span><b>'+esc(srcLabel)+'</b></span><span>'+g.nx+' × '+g.ny+' cells at '+g.step+' ft</span><span>'+fmt(t.scanned)+' of '+fmt(t.cells)+' cells scanned</span><span>tolerance ±'+tol.toFixed(2)+' ft</span>'+(R.hasLot?'':'<span>no lot column: equal blocks</span>');
+  const net=t.netCY;
+  $('kpis').innerHTML='<div class="kpi"><div class="n">'+t.readyLots+'<small>of '+t.lots+'</small></div><div class="l">lots ready</div></div><div class="kpi cut"><div class="n">'+fmt(t.cutCY)+'<small>CY</small></div><div class="l">to cut beyond tolerance</div></div><div class="kpi fill"><div class="n">'+fmt(t.fillCY)+'<small>CY</small></div><div class="l">to fill beyond tolerance</div></div><div class="kpi"><div class="n">'+fmt(Math.abs(net))+'<small>CY</small></div><div class="l">net to '+(net>=0?'export':'import')+' if the site balances</div></div>';
+  drawMap();drawSection();lotPanel();tiles();
 }
-function draw(){
-  $('when').textContent='Week ending '+R.asOf+(R.hasBaseline?', compared with '+R.baseFrom+' to '+R.recentFrom:'')+' · '+R.rows.toLocaleString()+' '+UI.u2+' read'+(R.skipped?', '+R.skipped+' skipped (no readable date)':'');
-  $('headline').textContent=PLAN.headline;
-  const T=R.totals,rc=T.recent,bs=T.base;const hr=x=>x.calls?x.handoff/(x.completed+x.handoff+x.failed+x.other||1):null;
-  const dl=(a,b,good)=>{if(a==null||b==null||!R.hasBaseline)return '<div class="c">&nbsp;</div>';const d=Math.round((a-b)*100);const cls=d===0?'':((d>0)===good?'up':'down');return '<div class="c '+cls+'">'+(d>0?'+':'')+d+' points vs the 3 weeks before</div>'};
-  $('tiles').innerHTML=
-   '<div class="tile"><div class="l">'+UI.t1+'</div><div class="v num">'+rc.calls.toLocaleString()+'</div><div class="c">'+(R.hasBaseline?'about '+Math.round(bs.calls/3).toLocaleString()+' a week before':'')+'&nbsp;</div></div>'+
-   '<div class="tile"><div class="l">'+UI.t2+'</div><div class="v num">'+pct(R.rateRecent)+'</div>'+dl(R.rateRecent,R.rateBase,true)+'</div>'+
-   '<div class="tile"><div class="l">'+UI.t3+'</div><div class="v num">'+pct(hr(rc))+'</div>'+dl(hr(rc),hr(bs),false)+'</div>'+
-   '<div class="tile"><div class="l">Segments that slipped</div><div class="v num">'+R.issues.length+'</div><div class="c">'+(R.wins.length?R.wins.length+' improved':'none improved')+'</div></div>';
-  drawTape();drawIssues();drawExtras();drawGrid();drawOuts();agentUI();drawRead();
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const C={ok:[221,230,211],cutA:[242,201,168],cutB:[181,48,26],fillA:[191,211,234],fillB:[30,78,140],none:[218,213,197]};
+function colorOf(df){if(!isFinite(df))return C.none;const a=Math.abs(df);if(a<=tol)return C.ok;const t=Math.min((a-tol)/(1-tol),1);return df>0?lerp(C.cutA,C.cutB,Math.pow(t,.7)):lerp(C.fillA,C.fillB,Math.pow(t,.7))}
+let mapW=0,mapH=0;
+function drawMap(){
+  const cv=$('map'),box=$('mapbox'),W=box.clientWidth,H=Math.round(W*R.ny/R.nx),dpr=window.devicePixelRatio||1;mapW=W;mapH=H;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const off=document.createElement('canvas');off.width=R.nx;off.height=R.ny;const octx=off.getContext('2d'),im=octx.createImageData(R.nx,R.ny);
+  for(let j=0;j<R.ny;j++)for(let i=0;i<R.nx;i++){const c=colorOf(R.diff[j*R.nx+i]),k=((R.ny-1-j)*R.nx+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}
+  octx.putImageData(im,0,0);const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,W,H);
+  const cw=W/R.nx,ch=H/R.ny;
+  R.lots.forEach(l=>{const b=l.box;if(b.i1<0)return;const x=b.i0*cw,y=(R.ny-1-b.j1)*ch,w=(b.i1-b.i0+1)*cw,h=(b.j1-b.j0+1)*ch,s=l.id===sel;
+    ctx.lineWidth=s?3:1.2;ctx.strokeStyle=s?'#17252B':l.status==='Ready'?'rgba(76,122,82,.75)':'rgba(23,37,43,.8)';ctx.setLineDash(l.status==='Ready'&&!s?[4,3]:[]);ctx.strokeRect(x+.5,y+.5,w-1,h-1);ctx.setLineDash([]);
+    ctx.font='500 '+Math.max(10,Math.round(W/95))+'px "IBM Plex Mono",monospace';ctx.fillStyle='rgba(23,37,43,.85)';ctx.fillText(l.id,x+5,y+Math.max(13,W/80)+2)});
+  // section line
+  const yy=(R.ny-1-row+.5)*ch;ctx.strokeStyle='#17252B';ctx.lineWidth=1.5;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#17252B';ctx.font='500 11px "IBM Plex Mono",monospace';const lab='A';ctx.fillText('section',6,yy-5);
 }
-function drawIssues(){
-  let h='<h3>What changed</h3><p class="sub">Only segments with enough ' + UI.u2 + ' in both periods and a drop that is unlikely to be chance.</p>';
-  if(!R.hasBaseline)h+='<div class="none">This export covers less than a week of history, so there is nothing to compare yet. Export four weeks to see changes.</div>';
-  else if(!R.issues.length)h+='<div class="none">No segment dropped clearly this week.</div>';
-  R.issues.forEach((i,n)=>{
-    h+='<div class="issue find" id="iss'+n+'"><div class="pair num"><span class="a">'+Math.round(i.rateBase*100)+'%</span><span class="ar">&rarr;</span><span class="b">'+Math.round(i.rateRecent*100)+'%</span><small>'+UI.verb+', '+(i.amountLost?'about $'+i.amountLost.toLocaleString('en-US')+' affected':'about '+i.callsLost+' extra '+UI.u2+' '+UI.bad)+'</small></div>'+
-    '<div><h4>'+esc(i.payer?i.payer+' · '+i.workflow:i.workflow)+'</h4><div class="where">'+esc(i.customer)+'</div>'+
-    '<p>'+(i.reason?'<span class="k">What grew:</span> '+esc(i.reason.reason)+', '+pct(i.reason.recentShare)+' of problem '+UI.u2+' now against '+pct(i.reason.baseShare)+' before.':'<span class="k">No single failure reason stands out.</span>')+'</p>'+
-    '<p><span class="k">Next step:</span> '+esc(i.suggestion)+'</p>'+
-    '<div class="row"><button class="lnk" data-i="'+n+'" data-a="tape">Show on the tape</button><button class="lnk" data-i="'+n+'" data-a="drill">Investigate</button><button class="lnk" data-i="'+n+'" data-a="ticket">Show ticket</button></div></div>'+
-    '<div class="tk" id="tk'+n+'"></div><div class="drill" id="dr'+n+'"></div></div>';
-  });
-  R.wins.forEach(w=>{h+='<div class="win">Improved: '+esc(CallKit.issueTitle(w))+'.</div>'});
-  $('issues').innerHTML=h;
-  $('issues').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=+b.dataset.i,a=b.dataset.a;if(a==='drill')toggleDrill(n);else if(a==='ticket')toggleTicket(n);else{SEL=n+1;drawTape();$('chips').scrollIntoView({behavior:'smooth',block:'center'})}});
+function cellAt(ev){const r=$('map').getBoundingClientRect(),i=Math.min(R.nx-1,Math.max(0,Math.floor((ev.clientX-r.left)/r.width*R.nx))),j=Math.min(R.ny-1,Math.max(0,R.ny-1-Math.floor((ev.clientY-r.top)/r.height*R.ny)));return{i,j}}
+$('map').addEventListener('mousemove',e=>{if(!R)return;const{i,j}=cellAt(e),k=j*R.nx+i,d=R.diff[k],id=R.lotIds[k];$('hover').textContent='x '+Math.round(R.x0+i*R.step)+' ft, y '+Math.round(R.y0+j*R.step)+' ft · '+(isFinite(d)?(Math.abs(d)<=tol?'within tolerance ('+SIGN(d)+Math.abs(d).toFixed(2)+' ft)':SIGN(d)+Math.abs(d).toFixed(2)+' ft: '+(d>0?'cut':'fill')):'no scan')+(id?' · lot '+id:'')});
+$('map').addEventListener('click',e=>{const{i,j}=cellAt(e),id=R.lotIds[j*R.nx+i];row=j;if(id)sel=id;render()});
+function drawSection(){
+  const S=GRADE.section(g,R,row),P=S.pts,W=1056,H=230,L=48,Rr=16,T=14,B=44,pw=W-L-Rr,ph=H-T-B;
+  let lo=1e9,hi=-1e9;P.forEach(p=>{[p.d,p.s].forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});if(!(hi>lo)){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const X=i=>L+pw*i/(P.length-1),Y=v=>T+ph*(1-(v-lo)/(hi-lo));let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Section along one row of the site">';
+  // tolerance band
+  let bd='M'+X(0)+' '+Y(P[0].d+tol);P.forEach((p,i)=>bd+='L'+X(i)+' '+Y(p.d+tol));for(let i=P.length-1;i>=0;i--)bd+='L'+X(i)+' '+Y(P[i].d-tol);s+='<path d="'+bd+'Z" fill="rgba(76,122,82,.16)"/>';
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(!isFinite(a.s)||!isFinite(b.s))continue;const m=((a.s-a.d)+(b.s-b.d))/2;if(Math.abs(m)<1e-4)continue;s+='<path d="M'+X(i)+' '+Y(a.d)+'L'+X(i+1)+' '+Y(b.d)+'L'+X(i+1)+' '+Y(b.s)+'L'+X(i)+' '+Y(a.s)+'Z" fill="'+(m>0?'rgba(192,57,30,.55)':'rgba(37,90,168,.5)')+'"/>'}
+  s+='<path d="'+P.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.d)).join('')+'" fill="none" stroke="#17252B" stroke-width="1.4" stroke-dasharray="5 4"/>';
+  let sp='',pen=false;P.forEach((p,i)=>{if(isFinite(p.s)){sp+=(pen?'L':'M')+X(i)+' '+Y(p.s);pen=true}else pen=false});s+='<path d="'+sp+'" fill="none" stroke="#17252B" stroke-width="2"/>';
+  // y ticks
+  for(let k=0;k<4;k++){const v=lo+(hi-lo)*k/3;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(23,37,43,.12)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
+  // x ticks and lot labels
+  for(let k=0;k<=P.length-1;k+=Math.max(1,Math.round((P.length-1)/9))){s+='<text x="'+X(k)+'" y="'+(H-8)+'" text-anchor="middle">'+Math.round(P[k].ft)+'</text>'}
+  let run=null;const jj=row;for(let i=0;i<=P.length;i++){const id=i<P.length?R.lotIds[jj*R.nx+i]:'';if(!run||id!==run.id){if(run&&run.id)s+='<line x1="'+X(run.i0)+'" x2="'+X(i-1)+'" y1="'+(H-B+8)+'" y2="'+(H-B+8)+'" stroke="#17252B" stroke-width="1.5"/><text x="'+((X(run.i0)+X(i-1))/2)+'" y="'+(H-B+22)+'" text-anchor="middle" style="fill:#17252B;font-weight:500">'+esc(run.id)+'</text>';run={id,i0:i}}}
+  s+='</svg>';$('section').innerHTML=s;
+  $('secsub').textContent='Along y = '+Math.round(S.northing)+' ft, west to east. Elevation in feet.';
 }
-function drawExtras(){const x=R.extras||[],el=$('extras');if(!x.length){el.style.display='none';el.innerHTML='';return}el.style.display='block';el.innerHTML='<h3>'+esc(UI.extrasTitle)+'</h3><p class="sub">'+esc(UI.extrasSub)+'</p>'+x.map(e=>'<div class="xi"><div class="xh num">'+esc(e.big||'')+'</div><div><h4>'+esc(e.head)+'</h4><div class="xs">'+esc(e.where||'')+'</div><p>'+esc(e.sub||'')+'</p>'+(e.next?'<p><span class="k">Next step:</span> '+esc(e.next)+'</p>':'')+'</div></div>').join('')}
-function toggleTicket(n){const t=$('tk'+n);if(t.style.display==='block'){t.style.display='none';return}const k=AgentKit.ticket(R,R.issues[n]);t.textContent=k.title+'\n\n'+k.body+'\n\nSuggested owner: '+k.owner;t.style.display='block'}
-function toggleDrill(n){
-  const d=$('dr'+n);if(d.style.display==='grid'||d.style.display==='block'){d.style.display='none';return}
-  const i=R.issues[n];const x=CallKit.drill(R,{customer:i.customer,workflow:i.workflow,payer:i.payer});
-  let h='<div class="dg"><div><h5>By week</h5><table><tr><th>Week ending</th><th class="r">'+UI.u2cap+'</th><th class="r">'+UI.verbcap+'</th></tr>'+x.trend.map(t=>'<tr><td class="num">'+t.weekEnding+'</td><td class="r num">'+t.calls+'</td><td class="r num">'+pct(t.rate)+'</td></tr>').join('')+'</table></div>';
-  h+='<div><h5>'+UI.whyHead+'</h5><table><tr><th>Reason</th><th class="r">This week</th><th class="r">All</th></tr>'+x.reasons.map(r=>'<tr><td>'+esc(r.reason)+'</td><td class="r num">'+r.recent+'</td><td class="r num">'+r.total+'</td></tr>').join('')+'</table></div>';
-  h+='<div><h5>'+(i.payer?UI.subCap:UI.subCap+' breakdown')+'</h5>'+(x.payers.length?'<table><tr><th>'+UI.subCap+'</th><th class="r">Now</th><th class="r">Before</th></tr>'+x.payers.map(p=>'<tr><td>'+esc(p.payer)+'</td><td class="r num">'+pct(p.rateRecent)+'</td><td class="r num">'+pct(p.rateBase)+'</td></tr>').join('')+'</table>':'<p class="k">This view is already one segment.</p>')+'</div></div>';
-  d.innerHTML=h;d.style.display='block';
+function lotPanel(){
+  const l=R.lots.find(x=>x.id===sel);if(!l){$('lot').innerHTML='<p class="sub">No lots in this file.</p>';return}
+  const sp=(c,w)=>c?'<dt>'+w+'</dt><dd>'+SIGN(c.d)+Math.abs(c.d).toFixed(2)+' ft at x '+c.ft+', y '+c.nft+'</dd>':'';
+  $('lot').innerHTML='<h3>Lot '+esc(l.id)+'<span class="st '+l.status+'">'+l.status+'</span></h3><dl><dt>Within tolerance</dt><dd>'+Math.round(l.within*100)+'%</dd><dt>Scan coverage</dt><dd>'+Math.round(l.coverage*100)+'%</dd><dt>To cut</dt><dd>'+fmt(l.cutCY)+' CY</dd><dt>To fill</dt><dd>'+fmt(l.fillCY)+' CY</dd><dt>Average offset</dt><dd>'+SIGN(l.bias)+Math.abs(l.bias).toFixed(2)+' ft</dd>'+sp(l.high,'Highest spot')+sp(l.low,'Lowest spot')+'</dl><p>'+esc(l.action)+'</p>';
 }
-function drawGrid(){
-  let h='<table><tr><th>'+UI.custCap+'</th><th>'+UI.wfCap+'</th><th class="r">'+UI.t1+'</th><th>'+UI.verbcap+' now</th><th class="r">Change</th></tr>';
-  R.cells.slice().sort((a,b)=>a.customer.localeCompare(b.customer)||a.workflow.localeCompare(b.workflow)).forEach(c=>{
-    const d=c.rateRecent!=null&&c.rateBase!=null?Math.round((c.rateRecent-c.rateBase)*100):null;const col=d!=null&&d<=-5?'var(--fail)':'var(--done)';
-    h+='<tr><td>'+esc(c.customer)+'</td><td>'+esc(c.workflow)+'</td><td class="r num">'+c.recent.calls+'</td><td class="num"><span class="bar" style="width:'+Math.round((c.rateRecent||0)*90)+'px;background:'+col+'"></span>'+pct(c.rateRecent)+'</td><td class="r num">'+(d==null?'<span class="delta f">n/a</span>':'<span class="delta '+(d<=-5?'d':d>=5?'u':'f')+'">'+(d>0?'+':'')+d+' points</span>')+'</td></tr>'});
-  $('grid').innerHTML=h+'</table>';
+function tiles(){
+  $('tiles').innerHTML=R.lots.map(l=>'<button class="tile '+l.status+(l.id===sel?' sel':'')+'" data-id="'+esc(l.id)+'"><b>'+esc(l.id)+'</b><span>'+l.status+(l.status==='Not scanned'?'':' · '+Math.round(l.within*100)+'%')+'</span><i><u style="width:'+Math.round((l.status==='Not scanned'?l.coverage:l.within)*100)+'%"></u></i></button>').join('');
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sel=b.dataset.id;const l=R.lots.find(x=>x.id===sel);if(l&&l.box.i1>=0)row=Math.round((l.box.j0+l.box.j1)/2);render()});
 }
-function drawOuts(){
-  let h='<div class="row" style="margin:0;align-items:center"><label for="cust" class="k">'+UI.custCap+'</label><select id="cust">'+R.customers.map((c,i)=>'<option value="'+i+'">'+esc(c)+'</option>').join('')+'</select><button class="lnk" id="cpn">Copy note</button></div><div class="note" id="note"></div>';
-  h+='<h5 class="s">Tickets for the team</h5>';
-  if(!PLAN.tickets.length)h+='<p class="k">Nothing flagged, so no tickets.</p>';
-  PLAN.tickets.forEach((t,i)=>{h+='<div class="act"><div class="t">'+esc(t.title)+'</div><div class="o">Suggested owner: '+esc(t.owner)+'</div><div class="row" style="margin-top:8px"><button class="lnk" data-t="'+i+'">Copy ticket</button></div></div>'});
-  $('outs').innerHTML=h;const show=()=>{$('note').textContent=PLAN.notes[+$('cust').value].body};$('cust').onchange=show;show();
-  const cp=(txt,b)=>{navigator.clipboard.writeText(txt).then(()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400)},()=>{})};
-  $('cpn').onclick=e=>cp($('note').textContent,e.target);
-  $('outs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=PLAN.tickets[+b.dataset.t];cp(t.title+'\n\n'+t.body+'\n\nSuggested owner: '+t.owner,b)});
+$('tol').oninput=e=>{tol=+e.target.value;recompute()};$('rdy').oninput=e=>{ready=+e.target.value;recompute()};
+// files
+function readFile(f){f.text().then(t=>load(t,f.name))}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f)};
+const mb=$('mapbox');['dragenter','dragover'].forEach(n=>mb.addEventListener(n,e=>{e.preventDefault();mb.classList.add('over')}));['dragleave','drop'].forEach(n=>mb.addEventListener(n,e=>{e.preventDefault();mb.classList.remove('over')}));mb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+$('sampleBtn').onclick=()=>load(GRADE.sampleCSV(),'Sample site (invented)');
+$('dl').onclick=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([GRADE.sampleCSV()],{type:'text/csv'}));a.download='sample-grid.csv';a.click()};
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R)drawMap()},120)});
+// agent
+function planView(p,note){
+  let h='<h4>'+esc(p.headline)+'</h4>';if(p.answer)h+='<p><b>Answer:</b> '+esc(p.answer)+'</p>';
+  p.moves.forEach((m,i)=>h+='<div class="mv"><b>'+(i+1)+'. Lot '+esc(m.lot)+'</b>'+esc(m.action)+'<span class="f">'+esc(m.facts)+'</span>'+(m.why?'<span class="w">'+esc(m.why)+'</span>':'')+'</div>');
+  h+='<pre id="msgtxt">'+esc(p.message)+'</pre><button class="btn" id="copy">Copy the crew message</button>'+(note?'<p class="status" style="margin-top:10px">'+esc(note)+'</p>':'');
+  $('planout').innerHTML=h;$('planout').style.display='block';$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(p.message);$('copy').textContent='Copied'};
 }
-function drawRead(){
-  $('read').innerHTML='<summary>How the file was read</summary><div class="pad"><p>Columns found: '+esc(R.columns.join(', '))+'. Delimiter: '+(R.delim==='\t'?'tab':R.delim==='|'?'pipe':R.delim===';'?'semicolon':'comma')+'.</p><table><tr><th>Outcome in your file</th><th>Read as</th><th class="r">'+UI.u2cap+'</th></tr>'+R.outcomeLabels.map(o=>'<tr><td>'+esc(o.raw)+'</td><td>'+esc(CallKit.OUTCOME_LABEL[o.as])+'</td><td class="r num">'+o.calls+'</td></tr>').join('')+'</table><p>'+UI.method+'</p></div>';
+function setApi(u){api=String(u||'').replace(/\/$/,'');ping()}
+async function ping(){
+  if(!api){$('amode').textContent='Rule-based plan in your browser. Connect a backend to let an AI agent investigate.';$('code').style.display='none';$('live').style.display='none';return}
+  try{const j=await(await fetch(api+'/api/agent')).json();$('code').style.display=j.needsCode?'':'none';$('live').style.display=j.feed?'':'none';$('amode').textContent=j.enabled?'AI agent on ('+j.provider+', '+j.model+'). It reads the lots with tools before it answers.':'Backend connected, but no model key is set there. You get the rule-based plan.'}
+  catch(e){$('amode').textContent='Could not reach that backend. Using the rule-based plan in your browser.';api=''}
 }
-async function loadCfg(){
-  try{const r=await fetch(API+'/api/agent');if(!r.ok)throw 0;agentCfg=await r.json();if(typeof agentCfg.enabled!=='boolean')throw 0}catch(e){agentCfg={enabled:false,needsCode:false,static:true}}
-  $('livebox').style.display=agentCfg.feed?'flex':'none';if(R)agentUI();
-}
-$('live').onclick=async()=>{const b=$('live');b.disabled=true;$('livenote').textContent='Loading';try{const r=await fetch(API+'/api/feed',{headers:{'x-access-code':$('lcode').value}});const j=await r.json();if(!r.ok){$('livenote').textContent='';showErr(j.error||'Could not load live data.');return}$('livenote').textContent='';run(j.csv)}catch(e){$('livenote').textContent='';showErr('Could not reach the server.')}finally{b.disabled=false}};
-function connect(){const v=($('apiurl').value||'').trim().replace(/\/$/,'');if(!/^https?:\/\//.test(v)){$('amode').textContent='Enter the full address, starting with https://';return}try{localStorage.setItem('apiBase',v)}catch(e){}API=v;$('amode').textContent='Connecting';loadCfg()}
-function agentUI(){
-  $('code').style.display=agentCfg.needsCode?'block':'none';
-  const cx=$('connect');if(cx)cx.style.display=agentCfg.static?'flex':'none';
-  $('amode').textContent=agentCfg.static?'Not connected to an agent. The checks above run in your browser; the AI agent needs your own backend. Paste its address below, or deploy one (see the README).':agentCfg.enabled?'AI agent on ('+(agentCfg.provider||'model')+(agentCfg.model?', '+agentCfg.model:'')+'). It checks the export with tools before it answers.':'No model is set up on the server, so you get the rule-based plan.';
-  renderPlan(PLAN,[]);
-}
-function renderPlan(p,trace){
-  $('steps').innerHTML=trace.map(t=>'<li>'+esc(t.note)+'</li>').join('');
-  let h='<div class="plan"><p class="head">'+esc(p.headline)+'</p>';
-  if(p.answer)h+='<div class="ans">'+esc(p.answer)+'</div>';
-  if(p.note)h+='<p class="k">'+esc(p.note)+'</p>';
-  p.actions.forEach(a=>{h+='<div class="act"><div class="t">'+a.priority+'. '+esc(a.title)+'</div><div class="w">'+esc(a.why)+'</div><div class="o">Owner: '+esc(a.owner)+(a.amountLost?' · about $'+a.amountLost.toLocaleString('en-US')+' affected':a.callsLost?' · about '+a.callsLost+' extra '+UI.u2+' '+UI.bad:'')+'</div></div>'});
-  if(!p.actions.length)h+='<p class="k">Nothing to act on this week.</p>';
-  $('planout').innerHTML=h+'</div>';
-}
-$('go').onclick=async()=>{
-  const b=$('go');b.disabled=true;b.textContent='Reviewing';$('steps').innerHTML='<li>Starting</li>';
-  try{
-    let out;
-    if(!agentCfg.static){const r=await fetch(API+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:TEXT,question:$('q').value.trim(),code:$('code').value})});out=await r.json();if(!r.ok&&!out.plan){$('steps').innerHTML='';$('planout').innerHTML='<div class="err" style="display:block">'+esc(out.error||'The agent could not run.')+'</div>';return}if(out.error)out.plan.note=out.error}
-    else out={plan:AgentKit.basePlan(R),trace:[]};
-    PLAN=out.plan;$('headline').textContent=PLAN.headline;renderPlan(PLAN,out.trace||[]);drawOuts();
-  }catch(e){$('steps').innerHTML='';$('planout').innerHTML='<div class="err" style="display:block">The agent could not be reached. Check the connection and try again.</div>'}
-  finally{b.disabled=false;b.textContent='Review this week'}
+$('plan').onclick=async()=>{
+  if(!g)return;const m=$('amsg');m.className='msg';$('steps').innerHTML='';
+  if(!api){planView(AGENT.basePlan(R),'Rule-based plan. Connect an agent backend and it can also answer questions about this site.');return}
+  $('plan').disabled=true;$('plan').textContent='Working…';
+  try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:csvText,tol,ready,question:$('q').value,code:$('code').value})}),j=await r.json();
+    if(!r.ok){m.textContent=j.error||'Something went wrong.';m.className='msg bad'}
+    else{$('steps').innerHTML=(j.trace||[]).map(s=>'<li>'+esc(s.note)+'</li>').join('');planView(j.plan,j.error?j.error+' Showing the rule-based plan.':j.note||'')}
+  }catch(e){m.textContent='Could not reach the backend.';m.className='msg bad'}
+  $('plan').disabled=false;$('plan').textContent='Plan the week';
 };
-$('dl').onclick=()=>{
-  let m='# '+UI.title+', week ending '+R.asOf+'\n\n'+PLAN.headline+'\n\n';
-  PLAN.actions.forEach(a=>{m+=a.priority+'. '+a.title+'\n   '+a.why+'\n   Owner: '+a.owner+'\n\n'});
-  if(PLAN.improved&&PLAN.improved.length){m+='## Improved\n'+PLAN.improved.map(x=>'- '+x).join('\n')+'\n\n'}
-  m+='## Tickets\n\n'+PLAN.tickets.map(t=>'### '+t.title+'\n\n'+t.body+'\n\nSuggested owner: '+t.owner).join('\n\n')+'\n\n## Customer notes\n\n'+PLAN.notes.map(n=>'### '+n.customer+'\n\n'+n.body).join('\n\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([m],{type:'text/markdown'}));a.download=UI.file+'-'+R.asOf+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-};
-$('conbtn').onclick=connect;demoTape();loadCfg();
+$('live').onclick=async()=>{const m=$('amsg');m.className='msg';try{const r=await fetch(api+'/api/feed',{headers:{'x-access-code':$('code').value}}),j=await r.json();if(!r.ok){m.textContent=j.error;m.className='msg bad';return}load(j.csv,'Latest scan (live)')}catch(e){m.textContent='Could not reach the backend.';m.className='msg bad'}};
+function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('gc_api',u)}catch(e){}setApi(u)}
+$('conbtn').onclick=connect;
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('gc_api',q)}else if(!u)u=localStorage.getItem('gc_api')||''}catch(e){}
+  if(u)$('apiurl').value=u;setApi(u);load(GRADE.sampleCSV(),'Sample site (invented)')})();
 </script>
 </body>
 </html>
