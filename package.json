@@ -1,5 +1,5 @@
 {
-  "name": "traceair-grade-check",
+  "name": "grade-check",
   "version": "1.0.0",
   "private": true,
   "description": "Design surface against the latest drone scan, lot by lot: where the ground is off, how much to move, and an agent that plans the crew week.",

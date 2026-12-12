@@ -1,6 +1,6 @@
-# Try it: Grade check (TraceAir)
+# Try it: Grade check
 
-Live page: https://traceair-pace-watch.snehshah74.workers.dev
+Live page: the address of your deployed Worker
 
 Demo file: scan-demo.csv
 
@@ -12,4 +12,4 @@ Demo file: scan-demo.csv
 
 ## Note
 
-The Worker for this repo may not exist yet in Cloudflare. Create it from the repo traceair-pace-watch.
+The Worker for this repo may not exist yet in Cloudflare. Create it from this repo.
